@@ -1,0 +1,91 @@
+{
+  "vehicle": "比亚迪 秦L DM-i 2026款 128KM领先型",
+  "region": "山东（油价/电价/车船税按山东口径）",
+  "query_date": "2026-12-10",
+  "years": 10,
+  "purchase": {
+    "msrp": 106800,
+    "invoice_price": 99800,
+    "purchase_tax_rate": 0.10,
+    "purchase_tax_factor": 0.5,
+    "purchase_tax_reduction_cap": 15000,
+    "registration_fee": 500,
+    "other_onetime": 0
+  },
+  "eligibility": { "old_car": false, "scrappage": false, "finance_loan": false },
+  "buyers": {
+    "no_old_car": {},
+    "loan": { "eligibility.finance_loan": true },
+    "tradein": { "eligibility.old_car": true },
+    "scrappage": { "eligibility.old_car": true, "eligibility.scrappage": true }
+  },
+  "incentives": [
+    {"name": "经销商现金优惠（挂牌约0.7万）", "amount": 0, "cash": true,
+     "note": "已反映在开票裸车价 99800 = 指导价 106800 − 7000，不重复扣减"},
+    {"name": "厂家限时超级置换补贴", "amount": 4000, "requires": ["old_car"],
+     "note": "本人或亲友旧车行驶证；2026-12-31 前开票"},
+    {"name": "国家汽车置换更新补贴（新车价 8%）", "amount": 7984, "requires": ["old_car"], "stack_group": "national_tradein",
+     "note": "2026 年内转让本人名下旧车并购新能源乘用车；与报废更新二选一"},
+    {"name": "国家汽车报废更新补贴（新车价 12%）", "amount": 11976, "requires": ["old_car", "scrappage"], "stack_group": "national_tradein",
+     "note": "2026 年内报废本人名下旧车；与置换更新二选一"},
+    {"name": "6万24期0息（利息节省，非现金）", "amount": 2800, "requires": ["finance_loan"], "cash": false,
+     "note": "对比市场常规车贷利率的机会收益，按模型估算"}
+  ],
+  "insurance": {
+    "compulsory_first_year": 950,
+    "commercial_first_year": 3800,
+    "compulsory_decay": [1.0, 0.9, 0.8, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7],
+    "commercial_decay": [1.0, 0.85, 0.75, 0.70, 0.66, 0.62, 0.60, 0.60, 0.60, 0.60]
+  },
+  "vessel_tax": {
+    "annual": 360,
+    "free_until_year": 1,
+    "note": "插混免征车船税政策自 2027-01-01 起取消，第 2 年起按山东 1.0–1.6L 档 360 元/年计"
+  },
+  "usage": {
+    "annual_km": 15000,
+    "ev_share": 0.75,
+    "elec_consumption_kwh_per_100km": 13,
+    "elec_price": 0.385,
+    "charging_loss": 0.10,
+    "fuel_consumption_l_per_100km": 4.8,
+    "fuel_price": 7.98
+  },
+  "modes": {
+    "home": {"usage.ev_share": 0.75, "usage.elec_price": 0.385, "usage.fuel_consumption_l_per_100km": 4.8},
+    "public": {"usage.ev_share": 0.30, "usage.elec_price": 1.20, "usage.fuel_consumption_l_per_100km": 3.8},
+    "hev_only": {"usage.ev_share": 0.0, "usage.fuel_consumption_l_per_100km": 3.8}
+  },
+  "scenarios": {
+    "optimistic": {
+      "usage.annual_km": 12000, "usage.fuel_price": 7.0,
+      "maintenance.repair_reserve_per_year": 300,
+      "residual.rates_by_year": {"1": 0.86, "2": 0.74, "3": 0.62, "4": 0.54, "5": 0.48, "6": 0.41, "7": 0.34, "8": 0.28, "9": 0.22, "10": 0.17}
+    },
+    "base": {},
+    "conservative": {
+      "usage.annual_km": 18000, "usage.fuel_price": 9.0,
+      "maintenance.repair_reserve_per_year": 1200,
+      "residual.rates_by_year": {"1": 0.75, "2": 0.62, "3": 0.50, "4": 0.42, "5": 0.36, "6": 0.29, "7": 0.22, "8": 0.16, "9": 0.11, "10": 0.07}
+    }
+  },
+  "maintenance": {
+    "warranty_years": 6,
+    "repair_reserve_per_year": 600,
+    "recurring": [
+      {"start": 1, "end": 10, "amount": 150, "note": "雨刮/玻璃水等耗材"},
+      {"start": 2, "end": 10, "amount": 400, "note": "基础保养（机油机滤，按 12 个月/HEV 7500km）"},
+      {"start": 2, "end": 10, "amount": 75, "note": "空调滤/空气滤芯（2 年一次，年均摊）"}
+    ],
+    "one_off": [
+      {"year": 4, "amount": 900, "note": "火花塞/制动液/防冻液等大保养"},
+      {"year": 5, "amount": 400, "note": "12V 小电瓶更换"},
+      {"year": 6, "amount": 2000, "note": "四条轮胎更换"},
+      {"year": 8, "amount": 900, "note": "火花塞/制动液/防冻液等大保养"}
+    ]
+  },
+  "residual": {
+    "rates_by_year": {"1": 0.80, "2": 0.68, "3": 0.56, "4": 0.48, "5": 0.42, "6": 0.35, "7": 0.28, "8": 0.22, "9": 0.16, "10": 0.12},
+    "note": "模型估算：以开票裸车价为基数。锚点为 2026 年行业数据（插混 2 年保值率约 57%、新能源 3 年平均 44.8%–48%）；秦L 2024 年 5 月上市，5 年以上无真实样本，仅作区间参考。"
+  }
+}

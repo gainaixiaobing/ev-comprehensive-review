@@ -1,5 +1,5 @@
 /* ============================================================
-   EV Review PDF — 新能源纯电购车评测专用设计系统 v1.0
+   EV Review PDF — 新能源与混动购车评测设计系统 v1.1（v1.0 基础上新增生命周期组件与 @page 设置）
    风格：现代汽车研究机构 + 科技产品报告 + 高端编辑设计
    用法：生成报告时把本文件内联进 <style>（Chrome headless 打印）
    品牌色：深蓝(理性/专业) + 橙(决策/强调)；双车色：钛7橙 / G7蓝
@@ -39,6 +39,7 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+@page { size: A4; margin: 0; }  /* generate.sh 以无页边距打印；缺少本行会导致每页溢出一张空白页 */
 body { font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; color: var(--text); font-size: var(--t-body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
 /* ---- 页面框架（A4 竖版） ---- */
@@ -293,3 +294,52 @@ table.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 图片位 */
 .img-band { border-radius: 3mm; overflow: hidden; background: #e8ebf0; display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 8pt; }
+
+/* ============================================================
+   v1.1 Lifecycle Cost — 购车 + 用车 10 年生命周期（纯电/插混/增程/油混通用）
+   ============================================================ */
+/* 单车模式：本车主色沿用 --carA；参照车/燃油车用 --grey */
+/* 逐年成本表（数字多，压缩字号 + 等宽数字） */
+table.lc { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 3mm; overflow: hidden; }
+table.lc th { background: var(--navy); color: #fff; font-size: 7.6pt; padding: 2.1mm 1.4mm; text-align: right; font-weight: 700; }
+table.lc th:first-child, table.lc td:first-child { text-align: left; }
+table.lc td { padding: 1.55mm 1.4mm; font-size: 7.6pt; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; color: var(--text2); }
+table.lc tr:last-child td { border-bottom: none; }
+table.lc td.hl { color: var(--navy); font-weight: 800; }
+table.lc tr.mark td { background: #f1f4f9; color: var(--navy); font-weight: 700; }
+table.lc td.tag { font-size: 7pt; color: var(--text3); }
+
+/* 模式对比条：整条 = 落地 + 10 年用车；右端灰色 = 残值回收；彩色 = 净持有成本 */
+.mode-row { display: grid; grid-template-columns: 34mm 1fr 26mm; align-items: center; gap: 3mm; margin: 2.6mm 0; }
+.mode-row .lbl { font-size: 8.6pt; font-weight: 800; color: var(--navy); line-height: 1.4; }
+.mode-row .lbl small { display: block; font-size: 7pt; color: var(--text3); font-weight: 500; }
+.mode-bar { display: flex; height: 8.4mm; border-radius: 1.6mm; overflow: hidden; background: #eef0f5; }
+.mode-bar .seg { display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.mode-bar .res { background: repeating-linear-gradient(135deg, #c9d0dc 0 1.4mm, #dde2ea 1.4mm 2.8mm); color: var(--text2); }
+.mode-row .val { text-align: right; }
+.mode-row .val .n { font-size: 12pt; font-weight: 900; color: var(--orange); }
+.mode-row .val .u { font-size: 7pt; color: var(--text3); }
+.mode-bar.legend { height: 4.4mm; }
+
+/* 政策时间轴：买车时的政策 ≠ 持有期内的政策 */
+.policy-line { display: flex; gap: 0; margin: 2.5mm 0; border-radius: 2mm; overflow: hidden; }
+.policy-line .p { flex: 1; padding: 2.2mm 2.4mm; font-size: 7.4pt; line-height: 1.5; color: #fff; }
+.policy-line .p b { display: block; font-size: 8pt; }
+.policy-line .y1 { background: var(--navy); } .policy-line .y2 { background: var(--navy-3); } .policy-line .y3 { background: var(--grey); }
+
+/* 优惠叠加行：可叠加 / 未适用 */
+.inc-row { display: flex; align-items: baseline; gap: 2.5mm; padding: 1.9mm 3.6mm; border-bottom: 1px solid var(--border); background: var(--white); font-size: 8.4pt; }
+.inc-row:last-child { border-bottom: none; }
+.inc-row .nm { width: 38%; color: var(--text); font-weight: 700; }
+.inc-row .cond { flex: 1; font-size: 7.4pt; color: var(--text3); line-height: 1.5; }
+.inc-row .amt { width: 20%; text-align: right; font-weight: 800; color: var(--ok); font-variant-numeric: tabular-nums; }
+.inc-row.off .nm { color: var(--text3); font-weight: 500; }
+.inc-row.off .amt { color: var(--text3); font-weight: 500; }
+.inc-row.noncash .amt { color: var(--warn); }
+
+/* 两列对照（左说明 / 右数字） */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+
+/* 修复：分数徽章 .sc 与场景条目 .scene .sc 同名冲突——评分徽章以 .dim-score 内的规则为准 */
+.dim-score .sc { display: inline-block; background: var(--carA); border: none; border-radius: 1.7mm; padding: 1mm 2.2mm; font-size: 9.5pt; font-weight: 900; color: #fff; }
+.dim-score .scB { background: var(--carB); } .dim-score .scT { background: var(--grey); }

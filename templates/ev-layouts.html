@@ -1,11 +1,12 @@
 <!-- ============================================================
-   EV Review PDF — Layout Library v1.0（新能源纯电专用，11 种布局）
+   EV Review PDF — Layout Library v1.1（纯电 / 插混 / 增程 / 油混通用，13 种布局）
    用法：生成报告时按“固定报告结构”选对应骨架，复制结构、填内容。
    CSS 依赖：templates/ev-review-design.css（内联进 <style>）
    ============================================================ -->
 
 <!-- ============ L01 · Evaluation Framework（P1 必用，固定方法论品牌页） ============ -->
 <!-- 硬性：无车型名/无参数/无权重/无来源等级；3秒懂9维，10秒懂四层逻辑 -->
+<!-- 标题只随动力形式替换一个词：纯电→新能源纯电车；插混/增程→新能源汽车；油混→混合动力车 -->
 <div class="page">
   <div class="topbar"><div class="brand">DAIYUE <b>·</b> 汽车决策研究室</div><div class="section-tag">EVALUATION FRAMEWORK</div></div>
   <div class="rule orange"></div>
@@ -13,14 +14,14 @@
   <!-- 顶部 ~20% -->
   <div class="m-header">
     <div class="m-kicker">HOW WE JUDGE</div>
-    <div class="m-title">我们如何评价一辆新能源纯电车？</div>
+    <div class="m-title">我们如何评价一辆新能源汽车？</div>
     <div class="m-sub">不只看参数，而是从 9 个维度判断真实产品力，再结合价格与使用场景，回答唯一的问题：<br>这辆车，值不值得选？</div>
   </div>
 
   <!-- 中部 ~65%：3×3 九宫格；每卡 = 图标+编号+名称+3~5关键词 -->
   <div class="m-grid">
     <div class="m-card"><div class="ico">⚡</div><div class="num">01</div><div class="nm">能源效率</div><div class="kw">能耗 · 续航 · 低温 · 补能</div></div>
-    <div class="m-card"><div class="ico">🔋</div><div class="num">02</div><div class="nm">三电 &amp; 充电</div><div class="kw">电池 · 电机 · 电控 · 快充</div></div>
+    <div class="m-card"><div class="ico">🔋</div><div class="num">02</div><div class="nm">动力 &amp; 补能</div><div class="kw">电池 · 电机 · 电控 · 混动 · 补能</div></div>
     <div class="m-card"><div class="ico">🛞</div><div class="num">03</div><div class="nm">底盘 &amp; 驾驶</div><div class="kw">悬架 · 转向 · 制动 · 操控</div></div>
     <div class="m-card"><div class="ico">🛡️</div><div class="num">04</div><div class="nm">安全 &amp; 车身</div><div class="kw">主被动安全 · 结构 · 碰撞</div></div>
     <div class="m-card"><div class="ico">🤖</div><div class="num">05</div><div class="nm">智能驾驶</div><div class="kw">硬件 · 感知 · 功能 · 稳定</div></div>
@@ -34,7 +35,7 @@
   <div class="m-flow">
     <div class="m-step"><div class="n">01 · 产品力</div><div class="t">车本身怎么样</div><div class="d">9 个维度</div></div>
     <div class="m-arrow">→</div>
-    <div class="m-step"><div class="n">02 · 购买价值</div><div class="t">价格值不值</div><div class="d">价格 · 权益 · TCO</div></div>
+    <div class="m-step"><div class="n">02 · 购买价值</div><div class="t">价格值不值</div><div class="d">落地价 · 10 年成本</div></div>
     <div class="m-arrow">→</div>
     <div class="m-step"><div class="n">03 · 场景适配</div><div class="t">适不适合你</div><div class="d">城市 · 长途 · 家庭 · 冰雪</div></div>
     <div class="m-arrow">→</div>
@@ -107,6 +108,58 @@
   </div>
   <div class="note-box">⚠️ 权益时效：…（价格查询时间戳 + 未确认项）</div>
   <div class="footer"><span>当前购买价值</span><span>04</span></div>
+</div>
+
+<!-- ============ L05b · Landed Price（单车：指导价→落地 + 优惠叠加矩阵，V3.3） ============ -->
+<!-- 左：价格阶梯；右：优惠逐项（金额·资格·有效期·是否现金），可叠加绿 / 未适用灰 / 非现金黄 -->
+<div class="page">
+  <div class="topbar"><div class="brand">DAIYUE <b>·</b> 汽车决策研究室</div><div class="section-tag">04 / 购车落地价</div></div>
+  <div class="rule"></div>
+  <div class="h1">现在买，落地要多少钱？ <small>（查询：2026-12-10 · 山东口径）</small></div>
+  <div class="split" style="margin-top:3mm;">
+    <div class="price-flow">
+      <div class="pf-row"><div class="lbl">官方指导价</div><div class="val">¥106,800</div></div>
+      <div class="pf-row neg"><div class="lbl">经销商现金优惠</div><div class="val">− ¥7,000</div></div>
+      <div class="pf-row"><div class="lbl">开票裸车价</div><div class="val">¥99,800</div></div>
+      <div class="pf-row"><div class="lbl">购置税（减半后）</div><div class="val">+ ¥4,416</div></div>
+      <div class="pf-row"><div class="lbl">上牌 + 首年保险</div><div class="val">+ ¥5,250</div></div>
+      <div class="pf-row total"><div class="lbl">落地（无旧车 · 全款）</div><div class="val">¥109,466</div></div>
+    </div>
+    <div>
+      <div class="inc-row"><div class="nm">厂家限时置换补贴</div><div class="cond">需旧车行驶证 · 12/31 前</div><div class="amt">−4,000</div></div>
+      <div class="inc-row"><div class="nm">国家置换更新补贴</div><div class="cond">旧车转让 · 与报废二选一</div><div class="amt">−7,984</div></div>
+      <div class="inc-row noncash"><div class="nm">6万24期0息</div><div class="cond">非现金 · 利息节省</div><div class="amt">≈2,800</div></div>
+      <div class="inc-row off"><div class="nm">国家报废更新补贴</div><div class="cond">未适用：未报废旧车</div><div class="amt">—</div></div>
+    </div>
+  </div>
+  <div class="note-box">⚠️ 权益时效 / 政策文号 / 未确认项</div>
+  <div class="footer"><span>购车落地价</span><span>04</span></div>
+</div>
+
+<!-- ============ L06b · Lifecycle Cost（10 年：逐年表 + 三充电条件，V3.3） ============ -->
+<!-- 上：table.lc 逐年表（保险/车船税/燃油/充电/保养维修/年合计/累计/残值/净持有）；下：mode-row × 充电条件 -->
+<div class="page">
+  <div class="topbar"><div class="brand">DAIYUE <b>·</b> 汽车决策研究室</div><div class="section-tag">05 / 10 年生命周期成本</div></div>
+  <div class="rule"></div>
+  <div class="h1">10 年下来，一共要花多少钱？ <small>（基准情景 · 模型估算）</small></div>
+  <div class="kpi-grid" style="margin:3mm 0;">
+    <div class="kpi"><div class="num o">≈ 0.14</div><div class="label">能源成本 元/公里（有家充）</div></div>
+    <div class="kpi"><div class="num">≈ 7,000</div><div class="label">年均用车成本 元</div></div>
+    <div class="kpi"><div class="num">15–17 万</div><div class="label">10 年净持有成本</div></div>
+  </div>
+  <table class="lc">……</table>
+  <div class="mode-row">
+    <div class="lbl">有家充<small>纯电占比约 75%</small></div>
+    <div class="mode-bar"><div class="seg" style="width:79%;background:var(--carA);">净持有成本</div><div class="seg res" style="width:21%;">残值回收</div></div>
+    <div class="val"><div class="n">15.5</div><div class="u">万元 / 10 年</div></div>
+  </div>
+  <div class="policy-line">
+    <div class="p y1"><b>2026</b>购置税减半 · 车船税免征</div>
+    <div class="p y2"><b>2027–2028</b>购置税减半 · 车船税恢复征收</div>
+    <div class="p y3"><b>2029 以后</b>政策待定（按现行口径外推）</div>
+  </div>
+  <div class="note-box">⚠️ 残值为模型估算；最大不确定项：……</div>
+  <div class="footer"><span>10 年生命周期成本</span><span>05</span></div>
 </div>
 
 <!-- ============ L06 · TCO（Stacked Bar 图表化） ============ -->
@@ -230,7 +283,7 @@
   <div class="rule"></div>
   <div class="h1">附录 · 方法说明</div>
   <div class="sub">
-    评分权重：能源效率 15% · 三电与补能 20% · 底盘与驾驶 15% · 安全与车身 15% · 智能驾驶 10% · 智能座舱 7.5% · 设计与用户体验 7.5% · 整车工程 5% · 长期可靠性 5%（合计 100%）。<br>
+    评分权重：能源效率 15% · 动力系统与补能 20% · 底盘与驾驶 15% · 安全与车身 15% · 智能驾驶 10% · 智能座舱 7.5% · 设计与用户体验 7.5% · 整车工程 5% · 长期可靠性 5%（合计 100%）。<br>
     评分语义：9.0–10 同级标杆 ｜ 7.0–8.9 主流优秀 ｜ 5.0–6.9 及格有短板 ｜ &lt;5.0 明显缺陷。<br>
     ⚠️ 安全为底线指标：重大证据缺口将触发风险提示，不被加权平均覆盖。<br>
     免责声明：本报告基于公开信息与 2026-09-04 查询结果，价格、权益与政策可能随时变化；购买前请以官方最新信息为准。

@@ -1,0 +1,38 @@
+{
+  "case": "纯电单车 + 10 年生命周期成本（V3.4 回归用例三）",
+  "vehicle": "方程豹 钛7 EV 2026款 675KM后驱闪充版",
+  "binding": "方程豹 / 2026款 / 675KM后驱闪充版 / BEV 纯电 / 中国市场",
+  "query_date": "2026-12-10",
+  "profile": "tai7-ev-675-rwd-lifecycle.json",
+  "reference_profile": "ice-suv-reference.json",
+  "scores": {
+    "efficiency": 7.0, "powertrain": 8.0, "chassis": 8.0, "safety": 8.5,
+    "adss": 6.5, "cockpit": 7.0, "design": 8.5, "engineering": 7.0, "reliability": 7.0
+  },
+  "overall": {"weighted": 7.6, "range": [7.2, 8.0], "confidence": "中"},
+  "purchase": {
+    "msrp": 199800, "invoice_price": 199800,
+    "purchase_tax_full": 17681, "purchase_tax_cut": 8841, "purchase_tax_paid": 8840,
+    "insurance_year1": 5500
+  },
+  "landed_cash": {
+    "no_old_car": 214641, "loan": 214641, "tradein": 193641, "scrappage": 188641
+  },
+  "non_cash_incentives": {"loan_0_interest_cap": 11300, "gift_pack": 18000},
+  "net_cost_10y": {"home": 260460, "public": 284430, "ice_suv_reference": 352249},
+  "running_cost_10y": {"home": 67797, "public": 91767, "ice_suv_reference": 176070},
+  "net_cost_10y_scenarios": {
+    "optimistic": {"home": 247628, "public": 265158},
+    "conservative": {"home": 275892, "public": 308762}
+  },
+  "energy_per_km": {"home": 0.09, "public": 0.25, "ice_suv_reference": 0.718},
+  "residual_year10": {"rate": 0.11, "amount": 21978, "status": "模型估算"},
+  "checks": [
+    "落地价只扣现金优惠；0 息与赠送礼包单列为非现金权益",
+    "纯电只分有家充 / 无家充两档，不出现「纯电占比」「燃油费」",
+    "电耗用车主众测 17.4kWh/100km，未把 CLTC 15.1 当实测",
+    "纯电全年不征车船税；购置税按 2026 年减半计 8,841 元",
+    "C-IASI 成绩标注为 2025 款插混版参考数据，未套用到纯电版",
+    "残值、电价、轮胎、燃油 SUV 参照均标注模型估算"
+  ]
+}

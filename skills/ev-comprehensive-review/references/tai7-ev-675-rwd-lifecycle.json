@@ -1,0 +1,98 @@
+{
+  "vehicle": "方程豹 钛7 EV 2026款 675KM后驱闪充版",
+  "region": "山东（电价/油价口径）",
+  "query_date": "2026-12-10",
+  "years": 10,
+  "purchase": {
+    "msrp": 199800,
+    "invoice_price": 199800,
+    "purchase_tax_rate": 0.10,
+    "purchase_tax_factor": 0.5,
+    "purchase_tax_reduction_cap": 15000,
+    "registration_fee": 500,
+    "other_onetime": 0,
+    "note": "2026-12 经销商挂牌裸车价 19.98 万元、现金优惠 0 元；有车主个案裸车价 19.58 万元 [C]，未采用。充电桩及安装费未计入（视是否赠送，需向经销商确认）。"
+  },
+  "eligibility": { "old_car": false, "scrappage": false, "finance_loan": false },
+  "buyers": {
+    "no_old_car": {},
+    "loan": { "eligibility.finance_loan": true },
+    "tradein": { "eligibility.old_car": true },
+    "scrappage": { "eligibility.old_car": true, "eligibility.scrappage": true }
+  },
+  "incentives": [
+    {"name": "经销商现金优惠（挂牌 0 元）", "amount": 0, "cash": true,
+     "note": "2026-12 经销商挂牌无现金优惠；开票价 = 指导价 199,800"},
+    {"name": "厂家置换补贴（本品 6,000 / 他品 5,000）", "amount": 6000, "requires": ["old_car"],
+     "note": "2026 年 12 月权益，截止 2026-12-31；他品旧车按 5,000 元计"},
+    {"name": "国家汽车置换更新补贴（新车价 8%，封顶 1.5 万）", "amount": 15000, "requires": ["old_car"], "stack_group": "national_tradein",
+     "note": "199,800×8%=15,984，封顶 15,000；2026 年内转让本人名下旧车；与报废更新二选一"},
+    {"name": "国家汽车报废更新补贴（新车价 12%，封顶 2 万）", "amount": 20000, "requires": ["old_car", "scrappage"], "stack_group": "national_tradein",
+     "note": "199,800×12%=23,976，封顶 20,000；2026 年内报废符合条件旧车"},
+    {"name": "3 年 0 息（官方贴息上限，非现金）", "amount": 11300, "requires": ["finance_loan"], "cash": false,
+     "note": "官方口径「至高 11,300 元金融贴息」，实际视贷款金额；不计入落地价"},
+    {"name": "12 月赠送礼包（舒享升级包 1 万 + 帝瓦雷音响 6 千 + 电动前备箱 2 千，非现金）", "amount": 18000, "cash": false,
+     "note": "2026-12 权益，截止 2026-12-31；属于选装配置赠送，不是车款减免"}
+  ],
+  "insurance": {
+    "compulsory_first_year": 950,
+    "commercial_first_year": 4550,
+    "compulsory_decay": [1.0, 0.9, 0.8, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7],
+    "commercial_decay": [1.0, 0.86, 0.78, 0.72, 0.68, 0.65, 0.63, 0.63, 0.63, 0.63],
+    "note": "首年交强险 + 车损 + 200 万三者约 5,500 元、次年约 4,800、第三年约 4,300 [B]（懂车帝 2026-12）；另有车主首年 6,500 元个案 [C]"
+  },
+  "vessel_tax": {
+    "annual": 0,
+    "free_until_year": 10,
+    "note": "纯电乘用车不属于车船税征税范围，持有期内按 0 元计"
+  },
+  "usage": {
+    "annual_km": 15000,
+    "ev_share": 1.0,
+    "elec_consumption_kwh_per_100km": 17.5,
+    "elec_price": 0.47,
+    "charging_loss": 0.10,
+    "fuel_consumption_l_per_100km": 0,
+    "fuel_price": 7.98
+  },
+  "modes": {
+    "home": {"usage.elec_price": 0.47,
+             "note": "家充为主：90% 家充谷段电 0.385 元/度 + 10% 公共桩 1.2 元/度，加权约 0.47 元/度"},
+    "public": {"usage.elec_price": 1.30,
+               "note": "无家充：公共快充约 1.2 元/度、品牌闪充桩约 1.8 元/度，按以普通快充为主加权 1.3 元/度"}
+  },
+  "scenarios": {
+    "optimistic": {
+      "usage.annual_km": 12000, "usage.elec_consumption_kwh_per_100km": 16.0,
+      "maintenance.repair_reserve_per_year": 300,
+      "residual.rates_by_year": {"1": 0.85, "2": 0.73, "3": 0.62, "4": 0.54, "5": 0.47, "6": 0.40, "7": 0.33, "8": 0.27, "9": 0.20, "10": 0.15}
+    },
+    "base": {},
+    "conservative": {
+      "usage.annual_km": 18000, "usage.elec_consumption_kwh_per_100km": 20.0,
+      "maintenance.repair_reserve_per_year": 1200,
+      "residual.rates_by_year": {"1": 0.75, "2": 0.62, "3": 0.50, "4": 0.42, "5": 0.36, "6": 0.29, "7": 0.22, "8": 0.16, "9": 0.11, "10": 0.07}
+    }
+  },
+  "maintenance": {
+    "warranty_years": 6,
+    "repair_reserve_per_year": 600,
+    "recurring": [
+      {"start": 1, "end": 10, "amount": 150, "note": "雨刮/玻璃水等耗材"},
+      {"start": 2, "end": 10, "amount": 400, "note": "基础检查（三电检测、底盘螺栓、轮胎制动），按 12 个月或 2 万公里"},
+      {"start": 2, "end": 10, "amount": 100, "note": "空调滤芯（按里程更换，年均摊）"}
+    ],
+    "one_off": [
+      {"year": 4, "amount": 400, "note": "制动液更换"},
+      {"year": 4, "amount": 2000, "note": "四条轮胎更换（约 6 万公里）"},
+      {"year": 5, "amount": 400, "note": "12V 小电瓶更换"},
+      {"year": 6, "amount": 600, "note": "减速器齿轮油更换"},
+      {"year": 8, "amount": 400, "note": "制动液更换"},
+      {"year": 8, "amount": 2000, "note": "四条轮胎更换（约 12 万公里）"}
+    ]
+  },
+  "residual": {
+    "rates_by_year": {"1": 0.80, "2": 0.68, "3": 0.57, "4": 0.49, "5": 0.42, "6": 0.35, "7": 0.28, "8": 0.22, "9": 0.16, "10": 0.11},
+    "note": "模型估算：以开票裸车价为基数。钛7 EV 2026-04 上市，无真实二手成交样本；锚点为 2026 年行业数据（纯电 3 年保值率约 45%–50%），10 年残值低于同级燃油车（电池衰减与车型迭代）。"
+  }
+}

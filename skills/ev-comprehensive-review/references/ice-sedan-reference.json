@@ -1,0 +1,148 @@
+{
+  "vehicle": "同级燃油轿车参照（模型假设，非具体车型）",
+  "years": 10,
+  "purchase": {
+    "msrp": 120000,
+    "invoice_price": 100000,
+    "purchase_tax_rate": 0.1,
+    "purchase_tax_factor": 1.0,
+    "purchase_tax_reduction_cap": 0,
+    "registration_fee": 500
+  },
+  "eligibility": {
+    "old_car": false
+  },
+  "buyers": {
+    "tradein": {
+      "eligibility.old_car": true
+    },
+    "no_old_car": {}
+  },
+  "incentives": [
+    {
+      "name": "国家汽车置换更新补贴（燃油车，新车价 6%）",
+      "amount": 6000,
+      "requires": [
+        "old_car"
+      ]
+    }
+  ],
+  "insurance": {
+    "compulsory_first_year": 950,
+    "commercial_first_year": 3500,
+    "compulsory_decay": [
+      1,
+      0.9,
+      0.8,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7
+    ],
+    "commercial_decay": [
+      1,
+      0.85,
+      0.75,
+      0.7,
+      0.66,
+      0.62,
+      0.6,
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "vessel_tax": {
+    "annual": 360,
+    "free_until_year": 0,
+    "note": "1.0–1.6L 山东 360 元/年（2026 年节能车减半未计入，偏保守）"
+  },
+  "usage": {
+    "annual_km": 15000,
+    "ev_share": 0,
+    "elec_consumption_kwh_per_100km": 0,
+    "elec_price": 0,
+    "charging_loss": 0,
+    "fuel_consumption_l_per_100km": 6.8,
+    "fuel_price": 7.98
+  },
+  "modes": {
+    "hev_only": {
+      "usage.annual_km": 15000,
+      "usage.fuel_price": 7.98
+    }
+  },
+  "scenarios": {
+    "optimistic": {
+      "usage.annual_km": 12000,
+      "usage.fuel_price": 7.0,
+      "usage.fuel_consumption_l_per_100km": 6.2,
+      "maintenance.repair_reserve_per_year": 400
+    },
+    "base": {},
+    "conservative": {
+      "usage.annual_km": 18000,
+      "usage.fuel_price": 9.0,
+      "usage.fuel_consumption_l_per_100km": 7.5,
+      "maintenance.repair_reserve_per_year": 1400
+    }
+  },
+  "maintenance": {
+    "warranty_years": 3,
+    "repair_reserve_per_year": 800,
+    "recurring": [
+      {
+        "start": 1,
+        "end": 10,
+        "amount": 1100,
+        "note": "常规保养（机油机滤等）"
+      },
+      {
+        "start": 1,
+        "end": 10,
+        "amount": 150,
+        "note": "雨刮/玻璃水等耗材"
+      }
+    ],
+    "one_off": [
+      {
+        "year": 4,
+        "amount": 900,
+        "note": "火花塞/制动液等"
+      },
+      {
+        "year": 5,
+        "amount": 400,
+        "note": "12V 电瓶"
+      },
+      {
+        "year": 5,
+        "amount": 2400,
+        "note": "四条轮胎"
+      },
+      {
+        "year": 8,
+        "amount": 900,
+        "note": "火花塞/制动液等"
+      }
+    ]
+  },
+  "residual": {
+    "rates_by_year": {
+      "1": 0.82,
+      "2": 0.72,
+      "3": 0.62,
+      "4": 0.54,
+      "5": 0.47,
+      "6": 0.39,
+      "7": 0.31,
+      "8": 0.24,
+      "9": 0.18,
+      "10": 0.14
+    },
+    "note": "模型假设：同级合资燃油轿车，油耗按车主口碑 6.2–7.5L/100km。"
+  }
+}

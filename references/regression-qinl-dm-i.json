@@ -1,0 +1,129 @@
+{
+  "case": "比亚迪 秦L DM-i 2026款 128KM领先型（插混单车 + 10 年生命周期成本）",
+  "query_date": "2026-12-10",
+  "binding": {
+    "车型": "比亚迪 秦L",
+    "年款": "2026款",
+    "版本": "128KM领先型",
+    "动力形式": "PHEV（DM-i 插电混动）",
+    "市场": "中国 / 山东口径"
+  },
+  "official": {
+    "msrp_rmb": 106800,
+    "msrp_range_rmb": [
+      96800,
+      126800
+    ],
+    "trims_rmb": {
+      "128KM进取型": 96800,
+      "128KM领先型": 106800,
+      "210KM超越型": 116800,
+      "210KM云辇型": 126800
+    },
+    "engine": "1.5L 自然吸气混动专用（骁云），前置前驱",
+    "e_motor_kw": 160,
+    "battery_kwh": 15.87,
+    "cltc_ev_range_km": 128,
+    "cltc_total_range_km": 2100,
+    "nedc_battled_fuel_l_per_100km": 2.79,
+    "wltc_ev_consumption_kwh_per_100km": 14.7,
+    "wheelbase_mm": 2790,
+    "length_mm": 4830,
+    "ac_charging_kw": {
+      "128KM进取型": 3.3,
+      "128KM领先型": 6.6
+    },
+    "dc_charging_kw": {
+      "128KM进取型": 23,
+      "128KM领先型": 48
+    },
+    "warranty": "整车 6 年/15 万公里；三电系统终身质保（限首任车主、非营运）"
+  },
+  "measured": {
+    "battled_fuel_l_per_100km": {
+      "城市拥堵": 3.6,
+      "城市拥堵_high": 4.4,
+      "郊区": 3.2,
+      "郊区_high": 3.7,
+      "高速110_120": 4.8,
+      "高速110_120_high": 5.5,
+      "冬季零下15度": 5.58,
+      "source": "易车 2026-11 实测汇总 [B]"
+    },
+    "ev_consumption_kwh_per_100km": {
+      "春秋": 11.0,
+      "夏季空调": 13.0,
+      "夏季空调_high": 14.8,
+      "source": "车主众测（汽车之家口碑）[B]"
+    },
+    "ota_effect": "OTA 后 100 位车主平均亏电油耗下降 0.54L（约 16.5%），城市工况约 2.44L（第三方实测，样本有限 [C]）"
+  },
+  "price_2026_12": {
+    "dealer_listed_discount_rmb": 7000,
+    "dealer_listed_price_rmb": 99800,
+    "owner_reported_bare_price_rmb": [
+      85000,
+      99800
+    ],
+    "official_benefits": {
+      "厂家限时超级置换补贴_rmb": 4000,
+      "金融礼": "0 首付 / 最高 5000 贴息 / 6 万 24 期 0 息",
+      "有效期": "2026-12-01 至 2026-12-31"
+    },
+    "purchase_tax_factor": 0.5,
+    "purchase_tax_rmb": 4416,
+    "compulsory_insurance_rmb": 950,
+    "commercial_insurance_first_year_rmb": {
+      "estimate": 3800,
+      "yiche_full": 4885
+    }
+  },
+  "policy": {
+    "购置税": "2026-01-01 至 2027-12-31 减半征收，减税额不超过 1.5 万元/辆（插混须列入工信部目录并满足技术要求）",
+    "车船税": "插混（含增程）自 2027-01-01 起取消免征（财政部 税务总局 工信部公告 2026 年第 19 号）；山东 1.0–1.6L 档约 360 元/年",
+    "以旧换新": "2026 年：报废更新购新能源乘用车补贴新车价 12%；置换更新购新能源乘用车补贴 8%（最高 1.5 万元）；两者二选一",
+    "油价": "山东 92# 7.98 元/升（2026-12-09）",
+    "电价": "山东居民充电桩谷段约 0.385 元/kWh（分时）；公共桩约 1.2 元/kWh（含服务费，估）"
+  },
+  "lifecycle_baseline": {
+    "landed_no_old_car_full_cash_rmb": 109466,
+    "landed_tradein_rmb": 97482,
+    "landed_scrappage_rmb": 93490,
+    "net_cost_10y_rmb_base": {
+      "home": 155425,
+      "public": 174425,
+      "hev_only": 180355
+    },
+    "net_cost_10y_rmb_range_no_old_car": {
+      "home": [
+        143705,
+        181109
+      ],
+      "hev_only": [
+        160595,
+        215799
+      ]
+    },
+    "energy_cost_per_km_rmb": {
+      "home": 0.137,
+      "public": 0.264,
+      "hev_only": 0.303,
+      "ice_reference": 0.543
+    },
+    "ice_reference_net_cost_10y_rmb": 233150,
+    "note": "net_cost_10y_rmb_base 对应「有旧车置换」购车；range 对应「无旧车全款」购车（有家充 16.7 万 / 不充电 19.2 万）",
+    "net_cost_10y_rmb_no_old_car": {
+      "home": 167409,
+      "public": 186409,
+      "hev_only": 192339,
+      "ice_reference": 239150
+    }
+  },
+  "evidence_gaps": [
+    "秦L C-NCAP 成绩存在信息冲突：有媒体称五星（乘员保护 85.55%），中汽中心查询页未见公开结果",
+    "210KM 版本电池容量与充电功率未取得官方确认",
+    "5 年以上保值率无真实样本",
+    "车主成交价个案差异大，未区分是否含国家补贴"
+  ],
+  "usage": "python3 scripts/lifecycle_cost.py references/qinl-dm-i-lifecycle.json --mode home --buyer tradein --scenario base"
+}
