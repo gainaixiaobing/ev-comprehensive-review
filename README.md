@@ -1,6 +1,6 @@
 # 新能源与混动车购车评测
 
-> **证据驱动评价 V3.5 + 购车 + 用车 10 年生命周期成本 + 购车评测 PDF 生成 V1.2（spec 驱动，一条命令出报告）**
+> **证据驱动评价 V3.5 + 购车 + 用车 10 年生命周期成本 + 购车评测 PDF 生成 V1.3（spec 驱动，一条命令出报告，Windows/macOS/Linux 通用）**
 > 适用于：**中国市场新能源与混合动力乘用车**（纯电 / 插混 / 增程 / 油混，轿车 / SUV / MPV / 跨界）的购车评测、车型对比、落地价与养车成本测算、购买建议。
 > 不适用于：燃油车单独评测（仅作成本参照）/ 摩托车 / 二手车 / 泛汽车行业研究 / 汽车新闻 / 单纯参数查询。
 
@@ -22,7 +22,7 @@
 
 ## 核心特性
 
-### 评价体系（V3.3）
+### 评价体系（V3.5）
 
 | 特性 | 说明 |
 |---|---|
@@ -44,11 +44,11 @@
 | **单车型模式** | 支持单车评测（场景矩阵"适合/注意"两列、竞品锚点参照） |
 | **分析原则** | 参数不是能力；硬件不是体验；降价提升购买价值而非技术水平；禁止无证据绝对排名…… |
 
-### PDF 生成（V1.2）
+### PDF 生成（V1.3）
 
 | 特性 | 说明 |
 |---|---|
-| **spec 驱动，一条命令出报告** | 新车型只填 `references/specs/<车>.json`（九维文案/落地价/场景/证据）+ 成本参数 JSON，运行 `bash scripts/make_report.sh <spec> <输出.pdf>` 即完成 HTML→PDF→机械质检→渲染图；金额数字用占位符由计算器自动替换，不写排版代码 |
+| **spec 驱动，一条命令出报告** | 新车型只填 `references/specs/<车>.json`（九维文案/落地价/场景/证据）+ 成本参数 JSON，运行 `python scripts/report_pipeline.py <spec> <输出.pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh`）即完成 HTML→PDF→机械质检→渲染图；金额数字用占位符由计算器自动替换，不写排版代码 |
 | **P1 = 评价体系页面（硬性）** | 无论评测什么车型，第一页固定为「我们如何评价一辆新能源汽车？」（标题只随动力形式替换一个词）——3×3 九宫格（图标+编号+名称+关键词）+ 四层决策横条 + FINAL DECISION；不出现任何车型名/参数/结论 |
 | **固定报告结构** | P1 评价体系 → P2 车型概览 → P3+ 9 维产品力 → 购车落地价 → 10 年生命周期成本 → 场景适配 → 最终决策 → 证据与数据质量（固定 9 页） |
 | **四层决策逻辑** | 产品力（9 维）→ 当前购买价值（价格·权益·TCO）→ 场景适配（城市·冰雪·家庭…）→ 最终决策（买/等/不买） |
@@ -61,7 +61,7 @@
 
 ```
 ev-comprehensive-review/
-├── SKILL.md                              # 评价体系 V3.4 + 10 年生命周期成本 + PDF 生成 V1.1（融合）
+├── SKILL.md                              # 评价体系 V3.5 + 10 年生命周期成本 + PDF 生成 V1.3（融合）
 ├── README.md
 ├── reports/                              # 生成的评测报告（PDF）
 ├── LICENSE                               # MIT
@@ -70,12 +70,18 @@ ev-comprehensive-review/
 │   └── ev-layouts.html                   # 13 种 Layout 骨架（P1 九宫格 / Hero / 九维 / 价格 / 落地价 / 生命周期 / TCO / 溢价 / 场景 / 决策 / 证据）
 │   └── assets/                          # 报告用车辆图片
 ├── scripts/
-│   ├── make_report.sh                    # ★ 一条命令：spec.json → HTML → PDF → 机械质检 → 渲染图
+│   ├── report_pipeline.py                # ★ 一条命令（Windows/macOS/Linux）：spec → HTML → PDF → 质检 → 预览图
+│   ├── make_report.sh                    # 兼容入口（macOS/Linux），转调 report_pipeline.py
 │   ├── build_report.py                   # 通用报告生成器（固定 9 页版式 + 占位符替换，新车型不写排版代码）
+│   ├── chrome_pdf.py                     # 跨平台查找 Chrome/Edge 并打印 A4 PDF
 │   ├── qa_check.py                       # 机械质检：页数/填充率/溢出页/压页脚/残留占位符
+│   ├── qa_render.py                      # PDF 逐页 PNG + contact sheet（跨平台）
+│   ├── qa_env.py                         # 自动准备 pymupdf/pillow 隔离环境（临时 venv）
 │   ├── text_diff.py                      # 逐页比对两份 PDF 文本（改版回归用）
-│   ├── generate.sh                       # Chrome headless 生成 A4 PDF
-│   ├── qa.sh                             # pymupdf 全页渲染 + contact sheet
+│   ├── regression.py                     # 回归：副本一致性 + 24 项金额/成本断言 + 两份 PDF 质检
+│   ├── check_sync.py                     # 根目录 ↔ 技能包副本一致性检查（--fix 同步）
+│   ├── new_car.py                        # 新车型骨架：复制模板 + 占位文案 + TODO 清单 + 结构校验
+│   ├── generate.sh / qa.sh               # 兼容入口（macOS/Linux），转调 chrome_pdf.py / qa_render.py
 │   ├── lifecycle_cost.py                 # 购车 + 用车 10 年生命周期成本计算器（仅标准库）
 │   └── render_lifecycle.py               # 把生命周期结果渲染为报告 HTML 片段
 └── references/
@@ -112,20 +118,34 @@ cp -r SKILL.md templates scripts references ~/.hermes/skills/automotive/ev-compr
 
 将按统一规范生成购车评测 PDF：**P1 评价体系 → 车型概览 → 9 维产品力 → 落地价 → 10 年生命周期成本 → 场景 → 最终决策 → 证据**。
 
-### 一条命令出一份新车型 PDF（V3.5 起）
+### 一条命令出一份新车型 PDF（V1.3 起，跨平台）
 
 ```bash
-# 1. 复制两份样例并改成新车内容（参数 + 报告文案）
-cp references/tai7-ev-675-rwd-lifecycle.json references/<car>-lifecycle.json   # 纯电；插混复制 qinl-dm-i-lifecycle.json
-cp references/specs/tai7-ev-675-rwd.json      references/specs/<car>.json    # 插混复制 qinl-dm-i.json
-# 2. 一条命令：HTML → PDF → 机械质检 → contact sheet
-bash scripts/make_report.sh references/specs/<car>.json reports/<车型>购车评测报告.pdf
-# 3. 看输出目录里的 contact_sheet.png 一眼；qa_check 报「需要处理」的页才放大看
-# 4. 改完重跑同一命令；怀疑改版误改文字时：
-/tmp/evqa/bin/python3 scripts/text_diff.py reports/<旧版>.pdf reports/<新版>.pdf
+# 1. 生成骨架（推荐）：复制模板 + 清空模板结论 + 生成 TODO 清单
+python scripts/new_car.py haishi-06-dmi --name "比亚迪 海狮06 DM-i 2026款 128KM领先型" --template phev --msrp 129800
+#    纯电用 --template ev；可选 --image 图片路径（复制到 templates/assets/）
+#    产出：references/specs/<slug>.json、references/<slug>-lifecycle.json、references/<slug>-todo.md
+#    也可以手动复制：cp references/tai7-ev-675-rwd-lifecycle.json ...（Windows 用 Copy-Item）
+# 2. 按 TODO 填参数与文案；骨架 JSON 带 "_scaffold" 标记，未删除前流水线会拒绝出正式 PDF
+# 3. 一条命令：HTML → PDF → 机械质检 → contact sheet
+python scripts/report_pipeline.py references/specs/<car>.json reports/<车型>购车评测报告.pdf
+#    macOS / Linux 也可以继续用：bash scripts/make_report.sh ...
+# 4. 看输出目录里的 contact_sheet.png 一眼；qa_check 报「需要处理」的页才放大看
+# 5. 改完重跑同一命令；怀疑改版误改文字时：
+python scripts/text_diff.py reports/<旧版>.pdf reports/<新版>.pdf
 ```
 
-金额数字（落地价、10 年净持有、差价、回本年限等）在 spec 里用 `[[landed_wan]]`、`[[net_best_wan]]`、`[[gap_hi_wan]]`、`[[perkm_home]]` 等占位符，由计算器自动替换，不要手填。依赖：macOS + Google Chrome（打印 PDF）、`/tmp/evqa` 虚拟环境（首次跑 `qa.sh` 自动创建并安装 pymupdf/pillow）。
+金额数字（落地价、10 年净持有、差价、回本年限等）在 spec 里用 `[[landed_wan]]`、`[[net_best_wan]]`、`[[gap_hi_wan]]`、`[[perkm_home]]` 等占位符，由计算器自动替换，不要手填。依赖：**Python 3.9+ 与 Chrome 或 Edge**（Windows / macOS / Linux 均可，自动查找浏览器，也可用 `CHROME_PATH` 指定）。首次跑质检会在系统临时目录建独立环境（Windows `%TEMP%\evqa`，macOS/Linux `/tmp/evqa`），自动安装 pymupdf/pillow；可用 `EV_QA_VENV` 指定固定目录。
+
+### 改动后跑回归（生成器 / 模板 / 成本参数动过就要跑）
+
+```bash
+python scripts/regression.py              # 全量：副本一致性 + 24 项金额断言 + 两份 PDF 质检（约 30 秒）
+python scripts/regression.py --skip-pdf   # 只跑数值（没有浏览器时）
+python scripts/check_sync.py --fix        # 改完根目录脚本后，同步到 skills/ 技能包
+```
+
+回归失败会直接打印「字段 / 实际 / 基线」，不用自己翻 PDF 对数。
 
 ### 通用 Agent 安装（Claude Code / Codex / Cursor / Gemini CLI…）
 
@@ -183,7 +203,8 @@ P9  · 证据与数据质量（证据等级表 + Data Quality Audit + 缺口 + �
 | V3.1 + PDF V1.0 | 融合 PDF 生成：P1 固定评价体系页、11 种 Layout 库、16 步 QA 管线、单车型/对比双模式、回归测试机制 |
 | V3.3 + PDF V1.1 | 分析范围从纯电扩展到插混 / 增程 / 油混；新增购车 + 用车 10 年生命周期成本模型与计算器、优惠叠加规则、政策按年份切换；新增落地价与生命周期版式；回归用例加入秦L DM-i |
 | **V3.4 + PDF V1.1** | 补齐纯电成本口径：纯电只分有家充 / 无家充两档，电耗用车主众测；非现金权益（0 息、赠送礼包）不再计入落地价（计算器修正）；逐年表可去掉燃油费列；新增落地价构成条、逐年成本构成柱、分电价成本表；回归用例加入钛7 EV 最低配 |
-| **V3.5 + PDF V1.2（当前）** | 报告生成改为 spec 驱动：新增 `build_report.py` 通用生成器与 `references/specs/` 内容规格，新车型只填 JSON 不写排版代码；新增 `make_report.sh` 一条命令出 PDF + `qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）+ `text_diff.py` 逐页回归比对；秦L DM-i 与钛7 EV 两份报告迁移到 spec，与已交付 PDF 文本零差异；技能包补齐 scripts/templates |
+| **V3.5 + PDF V1.2** | 报告生成改为 spec 驱动：新增 `build_report.py` 通用生成器与 `references/specs/` 内容规格，新车型只填 JSON 不写排版代码；新增 `make_report.sh` 一条命令出 PDF + `qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）+ `text_diff.py` 逐页回归比对；秦L DM-i 与钛7 EV 两份报告迁移到 spec，与已交付 PDF 文本零差异；技能包补齐 scripts/templates |
+| **V3.5 + PDF V1.3（当前）** | 流水线跨平台：新增 `report_pipeline.py`（spec → HTML → PDF → 质检 → 预览图）、`chrome_pdf.py`（自动查找 Chrome/Edge）、`qa_render.py`（逐页 PNG + contact sheet）、`qa_env.py`（自动准备 pymupdf/pillow 临时环境）；Windows/macOS/Linux 一条命令一致，`make_report.sh`/`generate.sh`/`qa.sh` 改为兼容入口；新增 `regression.py`（副本一致性 + 24 项金额/成本断言 + PDF 质检）与 `check_sync.py`（根目录 ↔ 技能包同步检查）与 `new_car.py`（新车型骨架：清空模板结论、生成 TODO、`_scaffold` 守卫）；Windows 实测 9 页 PDF 与基线文本零差异；README/SKILL 命令与依赖说明同步更新 |
 
 ## 许可
 

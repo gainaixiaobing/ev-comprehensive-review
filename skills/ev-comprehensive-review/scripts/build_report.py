@@ -93,20 +93,27 @@ def prepare(spec):
     ctx["gap_hi_wan"] = wan(refs[spec["gap_ref"]]["res"]["rows"][-1]["net_cost"] - nets[best])
     ctx["gap_lo_wan"] = wan(refs[spec["gap_ref"]]["res"]["rows"][-1]["net_cost"] - nets[worst])
     ref_landed = refs[spec["gap_ref"]]["res"]["landed"]["landed_cash_only"]
-    ref_avg = refs[spec["gap_ref"]]["res"]["rows"][-1]["cum_running"] / 10
+    ref_rows = refs[spec["gap_ref"]]["res"]["rows"]
+    ref_avg = ref_rows[-1]["cum_running"] / len(ref_rows)
     ctx["ref_landed"], ctx["ref_avg"] = ref_landed, ref_avg
     price_gap = landed - ref_landed
     ctx["price_gap_wan"] = wan(price_gap)
     for tag, m in (("best", best), ("worst", worst)):
-        avg = R[m]["rows"][-1]["cum_running"] / 10
+        model_rows = R[m]["rows"]
+        avg = model_rows[-1]["cum_running"] / len(model_rows)
         ctx[f"pay_{tag}"] = f"{price_gap / (ref_avg - avg):.1f}" if ref_avg > avg else "—"
     rows = R[main]["rows"]
+    if len(rows) != 10:
+        raise SystemExit(
+            f"当前报告版式按 10 年编制，但 profile 给的是 {len(rows)} 年；"
+            "请先把模板与 spec 里的「10 年」文案改成对应年限。"
+        )
     ctx.update({"sum_fuel": f"{sum(r['energy']['fuel_cost'] for r in rows):,}",
                 "sum_elec": f"{sum(r['energy']['elec_cost'] for r in rows):,}",
                 "sum_ins": f"{sum(r['insurance'] for r in rows):,}",
                 "sum_tax": f"{sum(r['vessel_tax'] for r in rows):,}",
                 "sum_maint": f"{sum(r['maintenance'] for r in rows):,}",
-                "avg_main": f"{int(rows[-1]['cum_running'] / 10):,}",
+                "avg_main": f"{int(rows[-1]['cum_running'] / len(rows)):,}",
                 "energy_main": f"{rows[0]['energy']['total']:,}",
                 "perkm_main_raw": str(rows[0]["energy"]["per_km"]),
                 "run10_main_wan": wan(rows[-1]["cum_running"]),
@@ -286,7 +293,8 @@ def build(spec):
         body = ""
         for p, scene in p7["price_table"]["rows"]:
             rr = run_with(P, {"usage.elec_price": p})
-            avg = rr["rows"][-1]["cum_running"] / 10
+            rr_rows = rr["rows"]
+            avg = rr_rows[-1]["cum_running"] / len(rr_rows)
             mark = ' class="mark"' if abs(p - P["modes"][main].get("usage.elec_price", P["usage"]["elec_price"])) < 1e-9 else ""
             body += (f'<tr{mark}><td class="k">{scene}</td><td class="num">{p:.2f}</td><td class="num">{rr["rows"][0]["energy"]["per_km"]:.3f}</td>'
                      f'<td class="num"><b>{wan(rr["rows"][-1]["net_cost"])} 万</b></td><td class="num">{(landed - ctx["ref_landed"]) / (ctx["ref_avg"] - avg):.1f} 年</td></tr>')
@@ -345,13 +353,22 @@ def build(spec):
 
 
 def main():
-    if len(sys.argv) < 3:
+    values = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
+    flags = {arg for arg in sys.argv[1:] if arg.startswith("--")}
+    if len(values) < 2:
         print(__doc__)
         sys.exit(1)
-    html, ctx = build(load(sys.argv[1]))
-    with open(sys.argv[2], "w", encoding="utf-8") as fh:
+    spec = load(values[0])
+    if "_scaffold" in spec and "--allow-scaffold" not in flags:
+        raise SystemExit(
+            "这是 new_car.py 生成的骨架文件，内容还是模板占位符。\n"
+            "写完并核对后，删除 spec 里的 \"_scaffold\" 字段再出报告；"
+            "只想检查结构可加 --allow-scaffold。"
+        )
+    html, ctx = build(spec)
+    with open(values[1], "w", encoding="utf-8") as fh:
         fh.write(html)
-    print(f"OK: {sys.argv[2]} | 落地价 {ctx['landed']} | 10 年净持有 {ctx['net_best_wan']}–{ctx['net_worst_wan']} 万 | 参照 {ctx['ref_wan']} 万")
+    print(f"OK: {values[1]} | 落地价 {ctx['landed']} | 10 年净持有 {ctx['net_best_wan']}–{ctx['net_worst_wan']} 万 | 参照 {ctx['ref_wan']} 万")
 
 
 if __name__ == "__main__":

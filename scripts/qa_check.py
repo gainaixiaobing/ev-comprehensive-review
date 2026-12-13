@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 """
 qa_check.py — 报告 PDF 的机械质检：页数、逐页填充率、溢出页、压页脚、残留占位符。
-用法: /tmp/evqa/bin/python3 scripts/qa_check.py <report.pdf> <spec.json>
-只做机器能判断的事；视觉与数据口径仍需看 contact_sheet 与逐页图（qa.sh 负责）。
+用法: python scripts/qa_check.py <report.pdf> <spec.json>
+（首次运行建议走 scripts/report_pipeline.py，会自动准备 pymupdf 环境。）
+只做机器能判断的事；视觉与数据口径仍需看 contact_sheet 与逐页图（qa_render.py 负责）。
 退出码：有硬性告警（页数不符 / 溢出页 / 压页脚 / 残留占位符）时为 1。
 """
 import json
@@ -11,11 +12,14 @@ import os
 import re
 import sys
 
-try:
-    import fitz
+try:  # pymupdf 1.24+ 推荐包名；旧环境仍可能只有 fitz
+    import pymupdf as fitz
 except ImportError:  # pragma: no cover
-    print("缺少 pymupdf：请先运行 bash scripts/qa.sh <pdf>（会自动创建 /tmp/evqa 环境）")
-    sys.exit(2)
+    try:
+        import fitz
+    except ImportError:
+        print("缺少 pymupdf：请运行 python scripts/report_pipeline.py，或 python scripts/qa_env.py 准备环境。")
+        sys.exit(2)
 
 MM = 72 / 25.4
 TOP = 14 * MM            # 页面上边距

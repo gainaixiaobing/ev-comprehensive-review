@@ -12,7 +12,7 @@
   "overall": {"weighted": 7.6, "range": [7.2, 8.0], "confidence": "中"},
   "purchase": {
     "msrp": 199800, "invoice_price": 199800,
-    "purchase_tax_full": 17681, "purchase_tax_cut": 8841, "purchase_tax_paid": 8840,
+    "purchase_tax_full": 17681, "purchase_tax_cut": 8841, "purchase_tax_paid": 8841,
     "insurance_year1": 5500
   },
   "landed_cash": {

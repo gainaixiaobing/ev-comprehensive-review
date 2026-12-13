@@ -5,7 +5,7 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 
 # 新能源与混动汽车购车研究
 
-> 轻量、证据驱动、以购买决策为导向的 Agent Skill。**V3.3：覆盖纯电 / 插混 / 增程 / 油混，新增购车 + 用车 10 年生命周期成本模型。V3.4：补齐纯电成本口径（两档充电条件、非现金权益不进落地价）。V3.5：PDF 报告改为 spec 驱动——新车型只填 `references/specs/*.json` 内容规格，`bash scripts/make_report.sh <spec> <pdf>` 一条命令出报告并自动机械质检。**
+> 轻量、证据驱动、以购买决策为导向的 Agent Skill。**V3.3：覆盖纯电 / 插混 / 增程 / 油混，新增购车 + 用车 10 年生命周期成本模型。V3.4：补齐纯电成本口径（两档充电条件、非现金权益不进落地价）。V3.5：PDF 报告改为 spec 驱动——新车型只填 `references/specs/*.json` 内容规格，`python scripts/report_pipeline.py <spec> <pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh`）一条命令出报告并自动机械质检，Windows/macOS/Linux 通用。**
 
 ## 任务定位
 
@@ -273,7 +273,7 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 - 动力形式适配规则（纯电/插混/增程/油混）→ `references/powertrain-rules.md`
 - 10 年生命周期成本模型 → `references/lifecycle-cost-model.md`
 - 生命周期计算器 → `scripts/lifecycle_cost.py`（示例参数：纯电 `references/tai7-ev-675-rwd-lifecycle.json`；插混 `references/qinl-dm-i-lifecycle.json`；参照 `references/ice-suv-reference.json`、`references/ice-sedan-reference.json`）
-- **PDF 报告快速生成（V3.5）**：复制 `references/specs/` 下的样例（`tai7-ev-675-rwd.json` 纯电 / `qinl-dm-i.json` 插混）改成新车内容，运行 `bash scripts/make_report.sh references/specs/<车>.json <输出.pdf>`；自动完成 HTML→PDF→渲染图→`scripts/qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）。金额用 `[[landed_wan]]`、`[[net_best_wan]]` 等占位符由计算器替换。改版后用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对。版式与组件固化在 `scripts/build_report.py` 与 `templates/ev-review-design.css`，新车型不写排版代码。
+- **PDF 报告快速生成（V3.5）**：先跑 `python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template ev|phev --msrp <指导价>` 生成骨架（自动清空模板结论、生成 TODO、带 `_scaffold` 守卫），按 TODO 改完再运行 `python scripts/report_pipeline.py references/specs/<车>.json <输出.pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh ...`）；自动完成 HTML→PDF→渲染图→`scripts/qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）。金额用 `[[landed_wan]]`、`[[net_best_wan]]` 等占位符由计算器替换。改版后用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对；改动生成器/模板后跑 `python scripts/regression.py`（副本一致性 + 24 项金额断言 + PDF 质检）。版式与组件固化在 `scripts/build_report.py` 与 `templates/ev-review-design.css`，新车型不写排版代码。
 - 回归测试基线（纯电对比）→ `references/regression-tai7-g7.json`
 - 回归测试基线（插混单车 + 生命周期）→ `references/regression-qinl-dm-i.json`
 - 回归测试基线（纯电单车 + 生命周期）→ `references/regression-tai7-ev.json`

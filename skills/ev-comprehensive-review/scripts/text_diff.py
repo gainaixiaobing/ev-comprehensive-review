@@ -3,7 +3,7 @@
 """
 text_diff.py — 逐页比较两份 PDF 的正文（忽略空白），只输出有差异的句子。
 用途：改版式或迁移生成脚本后，确认报告内容没有被意外改动。
-用法: /tmp/evqa/bin/python3 scripts/text_diff.py <旧.pdf> <新.pdf>
+用法: python scripts/text_diff.py <旧.pdf> <新.pdf>
 """
 import difflib
 import re

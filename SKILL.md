@@ -825,15 +825,21 @@ Final Verdict 固定格式：① 默认推荐（推荐A/推荐B/有条件推荐/
 **新车型出报告只需要 4 步：**
 
 1. **两轮并行检索**（耗时主要在研究，不在排版）：第一轮拿五重绑定事实（官方配置/价格/政策/质保/上市稿），第二轮补实测与口碑（众测能耗或亏电油耗、媒体实测、碰撞成绩、保养保险、经销商权益）。检索清单见下文。
-2. **填两份数据文件**（复制现有样例改，不要从零写）：
+2. **生成骨架（推荐）**：`python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template phev --msrp 129800`（纯电用 `--template ev`，`--image 图片路径` 可带官方图）。脚本会复制模板、把模板车的结论/分数/证据清成【待改写】占位、生成 `references/specs/<slug>.json`、`references/<slug>-lifecycle.json` 和 `references/<slug>-todo.md`；按 TODO 填五重绑定、九维证据与价格权益。骨架 JSON 顶部带 `_scaffold` 标记，删除前流水线会拒绝出正式 PDF。
+   也可以手动复制（效果相同，但要自己清模板结论）：
    - `references/<car>-lifecycle.json`：成本模型参数（纯电复制 `tai7-ev-675-rwd-lifecycle.json`，插混复制 `qinl-dm-i-lifecycle.json`，燃油参照复制 `ice-suv-reference.json` / `ice-sedan-reference.json`）；
    - `references/specs/<car>.json`：报告内容规格（复制 `references/specs/tai7-ev-675-rwd.json` 或 `qinl-dm-i.json`）。九维文案、落地价明细、场景、版本建议、证据表都在里面；金额类数字用占位符（`[[landed_wan]]`、`[[net_best_wan]]`、`[[gap_hi_wan]]`、`[[perkm_home]]` 等，完整列表见 `scripts/build_report.py` 顶部注释），由计算器自动替换，**不要手填计算结果**。
 3. **一条命令出 PDF + 机械质检**：
    ```bash
+   # Windows / macOS / Linux 通用（PowerShell、bash、zsh 都可）
+   python scripts/report_pipeline.py references/specs/<car>.json reports/<车型>购车评测报告.pdf
+
+   # macOS / Linux 兼容入口（内部转调同一个 Python 流程）
    bash scripts/make_report.sh references/specs/<car>.json reports/<车型>购车评测报告.pdf
    ```
    自动完成：spec + 参数 → HTML（固定 9 页版式，组件复用）→ Chrome 打印 PDF → pymupdf 逐页渲染 + contact sheet → `scripts/qa_check.py` 机械质检（页数是否等于 `pages_expected`、逐页填充率、疑似溢出页、压页脚、残留 `[[占位符]]`/`None`）。
 4. **只看 contact sheet 一次**：`qa_check.py` 报「需要处理」的页才逐页放大看；无告警时看一眼 contact sheet 确认视觉即可。改完内容重新跑同一条命令。需要确认改版没有误改文字时，用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对（忽略空白，只输出差异句）。
+5. **改过生成器 / 模板 / 成本参数就回归**：`python scripts/regression.py` 一次跑完副本一致性 + 24 项金额与成本断言 + 两份 PDF 的页数/质检（无浏览器环境用 `--skip-pdf`）。根目录改完脚本后 `python scripts/check_sync.py --fix` 同步到技能包，避免两份副本漂移。
 
 **为什么比旧流程快**：9 页骨架与全部图表组件固化在 `scripts/build_report.py`，新车型不写排版代码（旧流程每辆车写 300 行 Python，且反复出现变量定义顺序、图片比例、A4 溢出等返工）；溢出/压页脚/占位符由脚本拦截，不再靠逐页看图发现；数字由模型生成，正文=表格=图表天然一致。
 
@@ -842,11 +848,11 @@ Final Verdict 固定格式：① 默认推荐（推荐A/推荐B/有条件推荐/
 - 第二轮·实测与口碑：汽车之家口碑（评分、人数、众测电耗/油耗）、媒体实测（城市/高速/冬季能耗与续航、亏电油耗）、碰撞成绩（**先确认测试的是哪个年款、哪个动力版本**，同车名的 EV 与 DM-i 成绩不得互套）、保养周期与费用、首年保险、经销商挂牌价与限时权益（记录截止日期、资格、现金/非现金）。
 - 图片：优先官方风格图；带第三方水印的图用 `sips` 纯裁切去水印（**不做 AI 修补、不添加内容**），裁切后核对宽高比与图片框匹配，避免 cover 切掉车顶/车轮。
 
-**旧的手工组装流程**（`scripts/generate.sh` + `scripts/qa.sh` 仍可单独使用）：写 HTML 到 `/tmp/ev-pdf/report.html`（图片按相对路径 `templates/assets/` 引用，需把 `templates/` 复制到 HTML 同级目录）→ `bash scripts/generate.sh <html> <pdf>` → `bash scripts/qa.sh <pdf> <outdir>`。
+**旧的手工组装流程**（`scripts/generate.sh` + `scripts/qa.sh` 仍可单独使用，二者现在都是 Python 入口的薄封装）：写 HTML 到临时目录（图片按相对路径 `templates/assets/` 引用，需把 `templates/` 复制到 HTML 同级目录）→ `bash scripts/generate.sh <html> <pdf>`（Windows：`python scripts/chrome_pdf.py <html> <pdf>`）→ `bash scripts/qa.sh <pdf> <outdir>`（Windows：`python scripts/qa_render.py <pdf> <outdir>`）。
 
 ### QA 管线（机械质检 + 视觉检查）
 
-**日常出报告**：`make_report.sh` 已自动跑 `qa_check.py`（页数/填充率/溢出/压页脚/占位符）与 `qa.sh`（渲染 + contact sheet）。机械质检通过后，只需看 contact sheet 一次；有告警再看对应 `pNN.png`。
+**日常出报告**：`report_pipeline.py`（或 `make_report.sh`）已自动跑 `qa_check.py`（页数/填充率/溢出/压页脚/占位符）与 `qa_render.py`（渲染 + contact sheet）。机械质检通过后，只需看 contact sheet 一次；有告警再看对应 `pNN.png`。
 
 **首次改版式或改 `build_report.py` / CSS 后**，仍需执行完整 16 步视觉检查：
 
@@ -869,11 +875,11 @@ Final Verdict 固定格式：① 默认推荐（推荐A/推荐B/有条件推荐/
 - Chrome 打印：`--print-to-pdf-no-header` 与 `--no-pdf-header-footer` 同时给；`cv_display_link` 报错可忽略。
 - ⚠️ **@page 规则必须注入**：模板 CSS 不含 `@page { size: A4; margin: 0; }`，拼接 HTML 时必须在 `<style>` 末尾追加，否则每页溢出分裂成 2 页（实测教训）。
 - ⚠️ **九维卡片密度**：一页最多放 4-5 个 dim 卡片（04 带 risk-box 时该页只放 4 个）；dim 卡片过多会溢出──宁拆页不放缩信息。
-- pymupdf 未安装：`python3 -m venv /tmp/evqa && /tmp/evqa/bin/pip install pymupdf`。
+- pymupdf 未安装：直接跑 `python scripts/qa_env.py`（自动建临时 venv 并装 pymupdf/pillow）；也可手动 `python -m venv <目录> && <目录>/Scripts/pip install pymupdf pillow`（macOS/Linux 用 `bin/pip`），再用 `EV_QA_VENV` 指向该目录。
 - P1 页脚/页眉也不得出现车型名（页脚可放通用品牌+日期）。
 - 正文证据码只写 [S]/[A]/[B]/[C]，详细来源放 Evidence 页，不在正文堆“根据某某网站……”
 - 模板文案同样禁用绝对排名用语（复制时检查）。
-- 任务结束清理临时产物：`/tmp/ev-pdf/`、`/tmp/ev-report-work*/` 等；**保留 `/tmp/evqa/` 虚拟环境**（pymupdf/pillow 已装好，删除后下次要重装，拖慢出报告）。
+- 任务结束清理临时产物（macOS/Linux 在 `/tmp/`，Windows 在 `%TEMP%`）：`ev-pdf/`、`ev-report-work*/` 等；**保留 `evqa/` 质检环境**（pymupdf/pillow 已装好，删除后下次要重装，拖慢出报告）。
 
 ---
 
