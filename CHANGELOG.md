@@ -8,6 +8,7 @@
 - 政策参数抽到 `references/policy-2026.json` 共享；车型参数改用 `powertrain` + `policy` 引用，`lifecycle_cost.py` 读取时合并并新增 `validate()`
 - `build_report.py` 拆出 `scripts/pages.py`（9 个页面函数），保留 `prepare()` 与占位符替换，不引入模板引擎
 - 新增双车对比报告模式：`scripts/build_compare.py` + `references/specs/compare-template.json` + 对齐基线的 `tai7-vs-g7.json`；`report_pipeline.py` 自动识别并加 `query_date` / 优惠过期时效提醒（不阻断）
+- 修复 `new_car.py --template phev` 的 KeyError（秦L spec 的 p2 无 `kpis`，`blank_claims` 改用 `get` 并补齐 section 缺省保护），新增 `--out-dir`；`regression.py` 加入 ev / phev 骨架生成断言（合计 51 项断言）
 
 ## 历史版本
 

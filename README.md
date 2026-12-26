@@ -42,7 +42,7 @@
 | **时效检查** | 生成前检查 `query_date` 距今是否超过 60 天、车型 `incentives` note 是否含已过日期，命中打印警告（不阻断），避免把过期价格/权益印进报告 |
 | **设计系统** | 深蓝（理性/专业）+ 橙（决策/强调）双品牌色；A4 竖版；现代汽车研究机构 + 科技产品报告 + 高端编辑设计；CSS 组件库固化在 `templates/ev-review-design.css` |
 | **机械质检 + 视觉抽检** | `qa_check.py` 自动检查页数、逐页填充率、溢出页、压页脚、残留占位符；`qa_render.py` 渲染全页 + contact sheet；`text_diff.py` 逐页比对新旧 PDF 文本 |
-| **回归测试** | 49 项数值断言（秦L DM-i 插混单车、钛7 EV 纯电单车、钛7 EV vs 小鹏 G7 双车对比）+ 3 份 PDF 生成与机械质检；GitHub Actions 在 push/PR 自动跑 `regression.py --skip-pdf` |
+| **回归测试** | 51 项断言（49 项数值/对比断言：秦L DM-i 插混单车、钛7 EV 纯电单车、钛7 EV vs 小鹏 G7 双车对比 + 2 项 ev/phev 骨架模板检查）+ 3 份 PDF 生成与机械质检；GitHub Actions 在 push/PR 自动跑 `regression.py --skip-pdf` |
 
 ## 文件结构
 
@@ -65,7 +65,7 @@ ev-comprehensive-review/
 │   ├── qa_render.py                      # PDF 逐页 PNG + contact sheet（跨平台）
 │   ├── qa_env.py                         # 自动准备 pymupdf/pillow 隔离环境（临时 venv）
 │   ├── text_diff.py                      # 逐页比对两份 PDF 文本（改版回归用）
-│   ├── regression.py                     # 回归：49 项金额/对比断言 + 3 份 PDF 质检
+│   ├── regression.py                     # 回归：49 项金额/对比断言 + 2 项骨架模板断言 + 3 份 PDF 质检
 │   ├── new_car.py                        # 新车型骨架：复制模板 + TODO 清单 + _scaffold 守卫
 │   ├── lifecycle_cost.py                 # 10 年生命周期成本计算器（合并 policy、validate 校验，纯标准库）
 │   ├── render_lifecycle.py               # 生命周期结果 → 报告 HTML 片段
@@ -156,7 +156,7 @@ python scripts/build_compare.py references/specs/<a>-vs-<b>.json /tmp/compare.ht
 ### 改动后跑回归（生成器 / 模板 / 成本参数动过就要跑）
 
 ```bash
-python scripts/regression.py              # 全量：49 项金额/对比断言 + 3 份 PDF 质检（约 30–40 秒）
+python scripts/regression.py              # 全量：51 项断言（49 数值/对比 + 2 骨架模板）+ 3 份 PDF 质检（约 30–40 秒）
 python scripts/regression.py --skip-pdf   # 只跑数值（没有浏览器时）
 ```
 

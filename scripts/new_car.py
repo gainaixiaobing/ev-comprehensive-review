@@ -4,7 +4,7 @@
 new_car.py — 新车型评测骨架：复制最接近的模板，替换车名/价格，生成 TODO 清单并做结构校验。
 
 用法:
-    python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template ev|phev [--msrp 199800] [--image 图片路径]
+    python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template ev|phev [--msrp 199800] [--image 图片路径] [--out-dir 目录]
 
 产物:
     references/<slug>-lifecycle.json   成本参数（复制模板，数字仍是模板假设，需逐项核对）
@@ -122,12 +122,12 @@ python scripts/report_pipeline.py references/specs/{slug}.json "reports/{name}�
 
 def blank_claims(spec: dict, name: str) -> dict:
     """把模板车型的具体结论/分数/证据清成占位符，只保留版式与维度名称。"""
-    p2 = spec["p2"]
+    p2 = spec.setdefault("p2", {})
     p2["verdict"] = "【待改写】一句话结论：这辆车是谁、赢在哪、最大短板是什么（必须来自本车证据）。"
     p2["image_caption"] = "外观图：待补（官方图）"
     p2["note"] = "【待核对】同车名不同动力版本的差异，禁止把别的版本数据套到本车。"
-    p2["kpis"] = [[label, "【待填】"] for label, _value in p2["kpis"]]
-    p2["specs"] = [[label, "【待填】"] for label, _value in p2["specs"]]
+    p2["kpis"] = [[label, "【待填】"] for label, _value in p2.get("kpis", [])]
+    p2["specs"] = [[label, "【待填】"] for label, _value in p2.get("specs", [])]
     p2["vehicle"] = {
         "name": name,
         "ver": "【待填：年款 · 动力形式 · 电池 · 中国市场】",
@@ -152,7 +152,7 @@ def blank_claims(spec: dict, name: str) -> dict:
     spec["dim_title_1"] = "【待填】版本 · 01–04"
     spec["dim_title_2"] = "05–09 与综合"
 
-    p5 = spec["p5"]
+    p5 = spec.setdefault("p5", {})
     p5["sub"] = "【待填】开票裸车价与优惠口径（指导价、现金优惠、权益有效期）。"
     p5["inc_html"] = (
         "<div class='inc-row'><div class='nm'>【待填】现金优惠 / 置换补贴 / 金融权益</div>"
@@ -161,11 +161,11 @@ def blank_claims(spec: dict, name: str) -> dict:
     p5["policy_html"] = "<div class='p y1'>【待填】购置税 / 车船税 / 以旧换新政策（按年份与地区）。</div>"
     p5["note"] = "⚠️ 草稿：价格与权益尚未核对，禁止直接交付。"
 
-    p6 = spec["p6"]
+    p6 = spec.setdefault("p6", {})
     p6["maintenance"] = "【待填】保养周期与费用口径（首保、年均保养、出保维修预备金）。"
     p6["policy_html"] = "<div class='p y1'>【待填】质保 / 车船税 / 政策时间线。</div>"
 
-    p7 = spec["p7"]
+    p7 = spec.setdefault("p7", {})
     for mode in p7.get("modes", []):
         mode["sub"] = f"【待填】电价口径 · [[perkm_{mode.get('mode', 'main')}]] 元/公里"
     p7["scenario_note"] = "【待填】乐观 / 保守情景假设（年里程、能耗、残值）。"
@@ -173,7 +173,7 @@ def blank_claims(spec: dict, name: str) -> dict:
     if "gap" in p7:
         p7["gap"] = {"k": "【待填】与参照车型相比", "d": "【待改写】10 年净持有成本差异"}
 
-    p8 = spec["p8"]
+    p8 = spec.setdefault("p8", {})
     p8["scenes_html"] = (
         "<div class='sc'><div><div class='n'>【待填】有家充 / 无家充</div>"
         "<div class='d'>【待改写】适合与注意的场景</div></div></div>"
@@ -186,7 +186,7 @@ def blank_claims(spec: dict, name: str) -> dict:
     p8["versions_html"] = "<tr><td class='k'>【待填】预算 / 场景</td><td>—</td><td>【待改写】版本建议</td></tr>"
     p8["note"] = "【待改写】等待价值与权益时效。"
 
-    p9 = spec["p9"]
+    p9 = spec.setdefault("p9", {})
     p9["evidence_html"] = "<tr><td><span class='ev-lvl ev-s'>[S]</span></td><td>【待填】关键数据</td><td>【待改写】来源与状态</td></tr>"
     p9["badges_html"] = "<span class='badge'>【待填】证据边界</span>"
     p9["gaps_html"] = "<tr><td class='k'>【待填】证据缺口</td><td>【待改写】影响与处理</td></tr>"
@@ -202,6 +202,7 @@ def main() -> None:
     parser.add_argument("--template", choices=sorted(TEMPLATES), default="ev", help="复制哪套模板（默认 ev）")
     parser.add_argument("--msrp", type=int, help="指导价（元）；不填则沿用模板价，TODO 会提醒核对")
     parser.add_argument("--image", help="外观图路径；不填则用 templates/assets/placeholder.svg")
+    parser.add_argument("--out-dir", help="输出根目录（默认仓库根；测试/试跑可指向临时目录）")
     parser.add_argument("--force", action="store_true", help="覆盖已存在的同名骨架")
     args = parser.parse_args()
 
@@ -209,12 +210,13 @@ def main() -> None:
         raise SystemExit("slug 只能用小写字母、数字和连字符，例如 haishi-06-dmi。")
 
     template = TEMPLATES[args.template]
-    spec_path = REPO / "references" / "specs" / f"{args.slug}.json"
-    life_path = REPO / "references" / f"{args.slug}-lifecycle.json"
-    todo_path = REPO / "references" / f"{args.slug}-todo.md"
+    base = Path(args.out_dir).expanduser().resolve() if args.out_dir else REPO
+    spec_path = base / "references" / "specs" / f"{args.slug}.json"
+    life_path = base / "references" / f"{args.slug}-lifecycle.json"
+    todo_path = base / "references" / f"{args.slug}-todo.md"
     for path in (spec_path, life_path, todo_path):
         if path.exists() and not args.force:
-            raise SystemExit(f"已存在：{path.relative_to(REPO)}（要覆盖加 --force）")
+            raise SystemExit(f"已存在：{path.relative_to(base)}（要覆盖加 --force）")
 
     life = walk_replace(load(REPO / template["lifecycle"]), template["tokens"])
     spec = walk_replace(load(REPO / template["spec"]), template["tokens"])
@@ -231,12 +233,13 @@ def main() -> None:
         life["insurance"]["note"] = "【待填】首年保险与逐年折扣口径（交强险 + 商业险）。"
 
     spec["title"] = f"{args.name} 购车评测（草稿）"
-    spec["profile"] = f"references/{args.slug}-lifecycle.json"
+    spec["profile"] = f"references/{args.slug}-lifecycle.json" if base == REPO else str(life_path)
     if args.image:
         source = Path(args.image).expanduser().resolve()
         if not source.is_file():
             raise SystemExit(f"图片不存在：{source}")
-        target = REPO / "templates" / "assets" / f"{args.slug}{source.suffix.lower()}"
+        target = base / "templates" / "assets" / f"{args.slug}{source.suffix.lower()}"
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         spec["image"] = f"templates/assets/{target.name}"
         image_note = f"已复制到 `templates/assets/{target.name}`，确认裁切比例（建议 16:10，cover 不切车顶/车轮）"
@@ -270,9 +273,9 @@ def main() -> None:
     save(spec_path, spec)
     todo_path.write_text(todo_markdown(args.slug, args.name, template, msrp, image_note), encoding="utf-8")
 
-    print(f"已生成：{spec_path.relative_to(REPO)}")
-    print(f"已生成：{life_path.relative_to(REPO)}")
-    print(f"清单  ：{todo_path.relative_to(REPO)}")
+    print(f"已生成：{spec_path.relative_to(base)}")
+    print(f"已生成：{life_path.relative_to(base)}")
+    print(f"清单  ：{todo_path.relative_to(base)}")
 
     leftovers = json.dumps(spec, ensure_ascii=False).count(PLACEHOLDER) + json.dumps(life, ensure_ascii=False).count(PLACEHOLDER)
     print(f"待替换占位：{leftovers} 处 {PLACEHOLDER}")

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-regression.py — 购车评测报告回归：关键金额/成本 + PDF 页数与机械质检。
+regression.py — 购车评测报告回归：关键金额/成本 + PDF 页数与机械质检 + 新车型骨架模板。
 
 用法:
     python scripts/regression.py              # 全量（含生成 PDF，约 20–30 秒）
-    python scripts/regression.py --skip-pdf   # 只跑模型数值（CI 无浏览器时用）
+    python scripts/regression.py --skip-pdf   # 只跑数值与骨架检查（CI 无浏览器时用）
 
 覆盖：
   1. 秦L DM-i（插混单车 + 10 年生命周期成本）—— 落地价三档 / 三充电条件净持有 / 每公里能源成本 / 购置税
   2. 钛7 EV 675KM 后驱（纯电单车 + 生命周期）—— 落地价三档 / 两充电条件净持有与用车成本 / 乐观保守区间
+  3. 钛7 EV vs 小鹏 G7（双车对比）—— 价差 / 九维分数 / 加权产品力 / 胜者 / 场景胜者 / 最终结论，对齐基线
+  4. new_car.py 的 ev / phev 模板骨架生成 + 结构校验
 每个用例还会用 report_pipeline.py --strict 生成一次 PDF，校验页数与机械质检。
 
 基线文件：references/regression-*.json（对比失败会打印「字段 / 实际 / 基线」）。
@@ -141,6 +143,39 @@ def run_pdf(spec_path: Path, work: Path) -> tuple[bool, str]:
     return True, f"{pdf.stat().st_size:,} bytes"
 
 
+SCAFFOLD_CASES = [
+    ("ev", "reg-ev-scaffold", "回归测试 纯电车型 2026款 675KM"),
+    ("phev", "reg-phev-scaffold", "回归测试 插混车型 2026款 128KM领先型"),
+]
+
+
+def scaffold_checks() -> tuple[int, list[str]]:
+    """校验 new_car.py 的 ev / phev 模板都能生成骨架并通过结构校验（防止模板字段缺失回归）。"""
+    passed, failures = 0, []
+    with tempfile.TemporaryDirectory(prefix="ev-scaffold-reg-") as out:
+        for template, slug, name in SCAFFOLD_CASES:
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "new_car.py"), slug, "--name", name,
+                 "--template", template, "--out-dir", out, "--force"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            ref_dir = Path(out) / "references"
+            ok = (proc.returncode == 0 and (ref_dir / "specs" / f"{slug}.json").is_file()
+                  and (ref_dir / f"{slug}-lifecycle.json").is_file())
+            if ok:
+                passed += 1
+                print(f"  ✓ new_car.py --template {template}：骨架生成 + 结构校验通过")
+            else:
+                failures.append(f"new_car.py --template {template} 骨架生成失败")
+                print(f"  ✗ new_car.py --template {template}")
+                print("    " + "\n    ".join(proc.stdout.strip().splitlines()[-8:]))
+    return passed, failures
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="报告回归测试")
     parser.add_argument("--skip-pdf", action="store_true", help="只跑数值检查，不生成 PDF")
@@ -185,8 +220,14 @@ def main() -> None:
         if case_failed:
             failures.append(f"{case['name']}：{case_failed} 项失败")
 
+    print("\n== 新车型骨架模板 ==")
+    scaffold_passed, scaffold_failures = scaffold_checks()
+    failures.extend(scaffold_failures)
+
     print("\n--- 汇总 ---")
     print(f"数值断言：{extracted} 项通过")
+    print(f"骨架模板断言：{scaffold_passed} 项通过")
+    print(f"合计：{extracted + scaffold_passed} 项断言通过")
     if failures:
         print("失败：")
         for failure in failures:
