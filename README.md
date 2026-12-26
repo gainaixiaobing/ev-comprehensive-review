@@ -148,6 +148,8 @@ python scripts/regression.py --skip-pdf   # 只跑数值（没有浏览器 / CI 
 
 回归失败会直接打印「字段 / 实际 / 基线」，不用自己翻 PDF 对数。
 
+GitHub Actions（`.github/workflows/regression.yml`）在 push / PR 时自动跑 `python scripts/regression.py --skip-pdf`（纯标准库，秒级）；含 PDF 生成与机械质检的全量回归需要本地 Chrome/Edge 环境，留在本地手动执行。
+
 ### 通用 Agent 安装（Claude Code / Codex / Cursor / Gemini CLI…）
 
 本仓库同时遵循开放的 [Agent Skills](https://agentskills.io) 标准（`SKILL.md` 格式）：同一份技能文件可直接用于 **Claude Code、Codex、Cursor、Gemini CLI、VS Code Copilot** 等主流工具。根目录是唯一源头，安装前先打包（生成 `dist/ev-comprehensive-review/`，已被 `.gitignore` 忽略）：
