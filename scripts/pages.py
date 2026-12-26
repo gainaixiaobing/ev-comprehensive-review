@@ -23,7 +23,7 @@ def wan(n):
 
 def page(tag, body, foot, num):
     cls = "page p1" if num == "01" else "page"
-    return f'<div class="{cls}">{TOP.format(tag=tag)}{body}<div class="footer"><span>{foot}</span><span>{num}</span></div></div>'
+    return f'<div class="{cls}">{TOP.format(tag=tag)}<div class="page-body">{body}</div><div class="footer"><span>{foot}</span><span class="pageno">{num}</span></div></div>'
 
 
 def dim(d, grow=False):
