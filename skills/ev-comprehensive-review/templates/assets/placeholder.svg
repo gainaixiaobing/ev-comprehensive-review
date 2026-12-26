@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <rect width="1600" height="1000" fill="#eceff3"/>
-  <rect x="40" y="40" width="1520" height="920" fill="none" stroke="#c3c9d2" stroke-width="4" stroke-dasharray="18 12"/>
-  <g fill="#8b94a3" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" text-anchor="middle">
-    <text x="800" y="480" font-size="64" font-weight="600">车型图待补</text>
-    <text x="800" y="556" font-size="34">把官方外观图放到 templates/assets/，并在 spec 的 image 字段引用</text>
-  </g>
-</svg>

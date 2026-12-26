@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-regression.py — 购车评测报告回归：副本一致性 + 关键金额/成本 + PDF 页数与机械质检。
+regression.py — 购车评测报告回归：关键金额/成本 + PDF 页数与机械质检。
 
 用法:
     python scripts/regression.py              # 全量（含生成 PDF，约 20–30 秒）
@@ -28,7 +28,6 @@ SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import build_report as br  # noqa: E402
-import check_sync  # noqa: E402
 import render_lifecycle as rl  # noqa: E402
 
 
@@ -116,15 +115,6 @@ def main() -> None:
     args = parser.parse_args()
 
     failures: list[str] = []
-    problems = check_sync.compare()
-    if problems:
-        failures.extend(problems)
-        print("✗ 副本一致性")
-        for problem in problems:
-            print("   " + problem)
-    else:
-        print("✓ 副本一致性（根目录 = 技能包）")
-
     extracted = 0
     for case in CASES:
         print(f"\n== {case['name']} ==")

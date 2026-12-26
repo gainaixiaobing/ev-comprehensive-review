@@ -13,3 +13,7 @@ venv/
 
 # 正式购车评测报告为本地交付物，不入库、不同步 GitHub
 /reports/
+
+# 技能包为发布产物（python scripts/package_skill.py 生成），不入库
+/dist/
+/skills/

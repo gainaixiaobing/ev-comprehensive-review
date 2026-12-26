@@ -839,7 +839,7 @@ Final Verdict 固定格式：① 默认推荐（推荐A/推荐B/有条件推荐/
    ```
    自动完成：spec + 参数 → HTML（固定 9 页版式，组件复用）→ Chrome 打印 PDF → pymupdf 逐页渲染 + contact sheet → `scripts/qa_check.py` 机械质检（页数是否等于 `pages_expected`、逐页填充率、疑似溢出页、压页脚、残留 `[[占位符]]`/`None`）。
 4. **只看 contact sheet 一次**：`qa_check.py` 报「需要处理」的页才逐页放大看；无告警时看一眼 contact sheet 确认视觉即可。改完内容重新跑同一条命令。需要确认改版没有误改文字时，用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对（忽略空白，只输出差异句）。
-5. **改过生成器 / 模板 / 成本参数就回归**：`python scripts/regression.py` 一次跑完副本一致性 + 24 项金额与成本断言 + 两份 PDF 的页数/质检（无浏览器环境用 `--skip-pdf`）。根目录改完脚本后 `python scripts/check_sync.py --fix` 同步到技能包，避免两份副本漂移。
+5. **改过生成器 / 模板 / 成本参数就回归**：`python scripts/regression.py` 一次跑完 24 项金额与成本断言 + 两份 PDF 的页数/质检（无浏览器环境用 `--skip-pdf`）。
 
 **为什么比旧流程快**：9 页骨架与全部图表组件固化在 `scripts/build_report.py`，新车型不写排版代码（旧流程每辆车写 300 行 Python，且反复出现变量定义顺序、图片比例、A4 溢出等返工）；溢出/压页脚/占位符由脚本拦截，不再靠逐页看图发现；数字由模型生成，正文=表格=图表天然一致。
 

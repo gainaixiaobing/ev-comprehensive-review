@@ -104,8 +104,10 @@ ev-comprehensive-review/
 ### 作为 Hermes Agent Skill 安装
 
 ```bash
+# 先在仓库里打包（根目录是唯一源头，skills/ 镜像已移除）
+python scripts/package_skill.py
 mkdir -p ~/.hermes/skills/automotive/ev-comprehensive-review
-cp -r SKILL.md templates scripts references ~/.hermes/skills/automotive/ev-comprehensive-review/
+cp -r dist/ev-comprehensive-review/. ~/.hermes/skills/automotive/ev-comprehensive-review/
 ```
 
 之后对 Agent 说：
@@ -140,38 +142,40 @@ python scripts/text_diff.py reports/<旧版>.pdf reports/<新版>.pdf
 ### 改动后跑回归（生成器 / 模板 / 成本参数动过就要跑）
 
 ```bash
-python scripts/regression.py              # 全量：副本一致性 + 24 项金额断言 + 两份 PDF 质检（约 30 秒）
-python scripts/regression.py --skip-pdf   # 只跑数值（没有浏览器时）
-python scripts/check_sync.py --fix        # 改完根目录脚本后，同步到 skills/ 技能包
+python scripts/regression.py              # 全量：24 项金额断言 + 两份 PDF 质检（约 20–30 秒）
+python scripts/regression.py --skip-pdf   # 只跑数值（没有浏览器 / CI 用）
 ```
 
 回归失败会直接打印「字段 / 实际 / 基线」，不用自己翻 PDF 对数。
 
 ### 通用 Agent 安装（Claude Code / Codex / Cursor / Gemini CLI…）
 
-本仓库同时遵循开放的 [Agent Skills](https://agentskills.io) 标准（`SKILL.md` 格式）：同一份技能文件可直接用于 **Claude Code、Codex、Cursor、Gemini CLI、VS Code Copilot** 等主流工具。完整技能包见 [`skills/ev-comprehensive-review/`](skills/ev-comprehensive-review/)。
+本仓库同时遵循开放的 [Agent Skills](https://agentskills.io) 标准（`SKILL.md` 格式）：同一份技能文件可直接用于 **Claude Code、Codex、Cursor、Gemini CLI、VS Code Copilot** 等主流工具。根目录是唯一源头，安装前先打包（生成 `dist/ev-comprehensive-review/`，已被 `.gitignore` 忽略）：
 
 ```bash
+python scripts/package_skill.py
+
 # Claude Code（个人技能目录）
 mkdir -p ~/.claude/skills
-cp -r skills/ev-comprehensive-review ~/.claude/skills/
+cp -r dist/ev-comprehensive-review ~/.claude/skills/
 
 # Codex（CLI / IDE / App；用户级目录）
 mkdir -p ~/.agents/skills
-cp -r skills/ev-comprehensive-review ~/.agents/skills/
+cp -r dist/ev-comprehensive-review ~/.agents/skills/
 
 # Hermes
 mkdir -p ~/.hermes/skills/automotive
-cp -r skills/ev-comprehensive-review ~/.hermes/skills/automotive/
+cp -r dist/ev-comprehensive-review ~/.hermes/skills/automotive/
 
-# 或使用软链接（跟随仓库更新；Codex 官方支持符号链接）
-ln -s "$(pwd)/skills/ev-comprehensive-review" ~/.agents/skills/ev-comprehensive-review
+# 或使用软链接（重新打包后自动跟随；Codex 官方支持符号链接）
+ln -s "$(pwd)/dist/ev-comprehensive-review" ~/.agents/skills/ev-comprehensive-review
 ```
 
+- 技能包内容 = 根目录 `scripts/`、`templates/`、`references/` + 技能正本 `references/SKILL.md`（打包为包根的 `SKILL.md`）。
 - 触发方式：各工具均按技能 `description` 自动匹配触发；Codex 中也可输入 `/skills` 选择调用。安装后 Codex 会自动发现，如未出现请重启 Codex。
-- 其他支持 `SKILL.md` 标准的工具：把 `skills/ev-comprehensive-review/` 整个文件夹放进该工具的技能目录即可（项目级使用可放入仓库的 `.agents/skills/` 或 `.claude/skills/`）。
+- 其他支持 `SKILL.md` 标准的工具：把 `dist/ev-comprehensive-review/` 整个文件夹放进该工具的技能目录即可（项目级使用可放入仓库的 `.agents/skills/` 或 `.claude/skills/`）。
 
-> 说明：仓库根目录的 `SKILL.md` 为融合版（V3.5 + PDF 生成 V1.2）；[`skills/ev-comprehensive-review/`](skills/ev-comprehensive-review/) 为最新独立技能包（V3.5，已内含 scripts/templates/references，可直接安装使用）。本节各命令安装的是后者。
+> 说明：根目录 `SKILL.md` 为融合版（V3.5 + PDF 生成 V1.2）；技能正本已迁到 [`references/SKILL.md`](references/SKILL.md)（V3.5，随根目录 scripts/templates/references 一起打包）。`skills/` 目录不再入库。
 
 ### 手动按体系分析
 
