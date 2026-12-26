@@ -22,6 +22,7 @@ def load(path):
 
 
 def build(profile, buyer, mode, scenario="base"):
+    profile = lc.merge_policy(profile)
     p = lc.apply_overrides(profile, profile["scenarios"].get(scenario, {}))
     p = lc.apply_overrides(p, profile["buyers"].get(buyer, {}))
     p = lc.apply_overrides(p, profile["modes"].get(mode, {}))
@@ -92,7 +93,7 @@ def main():
     if len(sys.argv) < 3:
         print(__doc__)
         sys.exit(1)
-    profile = load(sys.argv[1])
+    profile = lc.load_profile(sys.argv[1])
     args = sys.argv[2:]
 
     def val(flag, default):

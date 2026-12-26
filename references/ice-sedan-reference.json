@@ -1,12 +1,11 @@
 {
   "vehicle": "同级燃油轿车参照（模型假设，非具体车型）",
+  "powertrain": "ice",
+  "policy": "references/policy-2026.json",
   "years": 10,
   "purchase": {
     "msrp": 120000,
     "invoice_price": 100000,
-    "purchase_tax_rate": 0.1,
-    "purchase_tax_factor": 1.0,
-    "purchase_tax_reduction_cap": 0,
     "registration_fee": 500
   },
   "eligibility": {
@@ -57,7 +56,6 @@
   },
   "vessel_tax": {
     "annual": 360,
-    "free_until_year": 0,
     "note": "1.0–1.6L 山东 360 元/年（2026 年节能车减半未计入，偏保守）"
   },
   "usage": {

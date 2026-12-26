@@ -58,7 +58,7 @@ def tokenize(obj, ctx):
 
 def prepare(spec):
     """跑成本模型，并生成占位符上下文。"""
-    P = load(resolve(spec["profile"]))
+    P = lc.load_profile(resolve(spec["profile"]))
     modes = list(P["modes"])
     main = spec.get("main_mode", modes[0])
     R = {m: rl.build(P, "no_old_car", m) for m in modes}
@@ -71,7 +71,7 @@ def prepare(spec):
     best, worst = min(modes, key=lambda m: nets[m]), max(modes, key=lambda m: nets[m])
     refs = {}
     for r in spec.get("references", []):
-        rp = load(resolve(r["profile"]))
+        rp = lc.load_profile(resolve(r["profile"]))
         rm = r.get("mode", next(iter(rp["modes"])))
         refs[r["key"]] = {"prof": rp, "mode": rm, "res": rl.build(rp, r.get("buyer", "no_old_car"), rm),
                           "opt": rl.build(rp, r.get("buyer", "no_old_car"), rm, "optimistic"),

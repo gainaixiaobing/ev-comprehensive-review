@@ -1,14 +1,13 @@
 {
   "vehicle": "比亚迪 秦L DM-i 2026款 128KM领先型",
+  "powertrain": "phev",
+  "policy": "references/policy-2026.json",
   "region": "山东（油价/电价/车船税按山东口径）",
   "query_date": "2026-12-10",
   "years": 10,
   "purchase": {
     "msrp": 106800,
     "invoice_price": 99800,
-    "purchase_tax_rate": 0.1,
-    "purchase_tax_factor": 0.5,
-    "purchase_tax_reduction_cap": 15000,
     "registration_fee": 500,
     "other_onetime": 0
   },
@@ -104,7 +103,6 @@
   },
   "vessel_tax": {
     "annual": 360,
-    "free_until_year": 1,
     "note": "插混免征车船税政策自 2027-01-01 起取消，第 2 年起按山东 1.0–1.6L 档 360 元/年计"
   },
   "usage": {
@@ -229,9 +227,5 @@
       "10": 0.12
     },
     "note": "模型估算：以开票裸车价为基数。锚点为 2026 年行业数据（插混 2 年保值率约 57%、新能源 3 年平均 44.8%–48%）；秦L 2024 年 5 月上市，5 年以上无真实样本，仅作区间参考。"
-  },
-  "policy_sources": {
-    "purchase_tax": "财政部 税务总局 工业和信息化部公告2023年第10号：2026-01-01至2027-12-31减半征收，每辆新能源乘用车减税额不超过15000元（已确认，2026-12-26核对）",
-    "vessel_tax": "财政部 税务总局 工业和信息化部公告2026年第19号：自2027-01-01起取消插混（含增程）免征车船税，存量车同样征收（已确认，2026-12-26核对）"
   }
 }
