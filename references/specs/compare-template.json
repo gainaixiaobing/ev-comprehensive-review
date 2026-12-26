@@ -1,0 +1,112 @@
+{
+  "_scaffold": {
+    "note": "双车横向对比 spec 模板：复制为 references/specs/<slug>-vs-<slug>.json，填完删除本字段后再出正式报告；结构检查可加 --allow-scaffold"
+  },
+  "mode": "compare",
+  "title": "【待改写】A 车型 vs B 车型 购车对比",
+  "query_date": "2026-01-01",
+  "pages_expected": 9,
+  "scope": "中国市场新能源乘用车购车评测",
+  "verdict": "【待改写】一句话结论：谁默认推荐、为什么；什么情况反选另一辆（可用 [[price_gap]] [[price_gap_wan]] [[a_product]] [[b_product]] 占位符）",
+  "comparability_note": "【待改写】两车是否完全同级；若不同级，写明比较基础（价格接近 + 使用场景接近等）",
+  "a": {
+    "name": "【待填】A 品牌 车型",
+    "version": "【待填】年款 版本",
+    "year": "【待填】年款",
+    "price_wan": 0,
+    "price_text": "¥【待填】万",
+    "body": "<b>动力：</b>【待填】<br><b>电池：</b>【待填】<br><b>续航：</b>【待填】<br><b>平台：</b>【待填】<br><b>底盘：</b>【待填】<br><b>安全：</b>【待填】<br><b>智驾：</b>【待填】<br><b>座舱：</b>【待填】<br><b>空间：</b>【待填】<br><b>质保：</b>【待填】",
+    "promo": "【待填】当前权益与有效期",
+    "scores": {"efficiency": 0, "powertrain": 0, "chassis": 0, "safety": 0, "adss": 0, "cockpit": 0, "design": 0, "engineering": 0, "reliability": 0}
+  },
+  "b": {
+    "name": "【待填】B 品牌 车型",
+    "version": "【待填】年款 版本",
+    "year": "【待填】年款",
+    "price_wan": 0,
+    "price_text": "¥【待填】万",
+    "body": "<b>动力：</b>【待填】<br><b>电池：</b>【待填】<br><b>续航：</b>【待填】<br><b>平台：</b>【待填】<br><b>底盘：</b>【待填】<br><b>安全：</b>【待填】<br><b>智驾：</b>【待填】<br><b>座舱：</b>【待填】<br><b>空间：</b>【待填】<br><b>质保：</b>【待填】",
+    "promo": "【待填】当前权益与有效期",
+    "scores": {"efficiency": 0, "powertrain": 0, "chassis": 0, "safety": 0, "adss": 0, "cockpit": 0, "design": 0, "engineering": 0, "reliability": 0}
+  },
+  "dimensions": [
+    {"no": "01", "name": "能源效率", "tags": "能耗 · 续航", "a": 0, "b": 0, "note": "【待改写】双方关键证据与证据码", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】最大不确定性"},
+    {"no": "02", "name": "动力系统 &amp; 补能", "tags": "动力 · 电池 · 补能", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "03", "name": "底盘 &amp; 驾驶", "tags": "悬架 · 转向 · 制动", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "04", "name": "安全 &amp; 车身", "tags": "碰撞 · 结构 · 电池安全", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "05", "name": "智能驾驶", "tags": "硬件 · 功能 · 实际表现", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "06", "name": "智能座舱", "tags": "芯片 · 车机 · 影音", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "07", "name": "设计 &amp; 体验", "tags": "空间 · 座椅 · 舒适", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "08", "name": "整车工程", "tags": "NVH · 做工 · 完整度", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"},
+    {"no": "09", "name": "长期可靠性", "tags": "故障率 · 衰减 · 质保", "a": 0, "b": 0, "note": "【待改写】", "conf": "待评估", "conf_cls": "conf-mid", "range": "—", "unc": "【待填】"}
+  ],
+  "summary": [
+    ["A 产品力", "≈ [[a_product]]", "【待填】区间 ｜ 置信度", "color:var(--carA);"],
+    ["B 产品力", "≈ [[b_product]]", "【待填】区间 ｜ 置信度", "color:var(--carB);"],
+    ["胜者", "【待填】", "【待填】区间是否重叠", ""]
+  ],
+  "price": {
+    "sub": "【待填】查询月份 · 中国市场",
+    "rows": [
+      {"lbl_a": "官方指导价", "val_a": "¥【待填】", "lbl_b": "官方指导价", "val_b": "¥【待填】"},
+      {"lbl_a": "官方权益（查期口径）", "val_a": "【待填】", "lbl_b": "官方权益（查期口径）", "val_b": "【待填】"},
+      {"lbl_a": "实际落地（含购置税+保险）", "val_a": "≈ 【待填】", "lbl_b": "实际落地（含购置税+保险）", "val_b": "≈ 【待填】"}
+    ],
+    "gap_k": "实际价格差",
+    "gap_d": "【待改写】B 比 A 便宜约 [[price_gap_wan]] 万；含权益后实际差约 【待填】",
+    "gap_num": "≈ ¥[[price_gap]]",
+    "note": "【待填】权益时效、查询时间、未确认项"
+  },
+  "tco": {
+    "sub_title": "3 年 · 三情景取基准 · 模型估算",
+    "a_label": "A · 【待填】",
+    "a_value": "【待填】万",
+    "b_label": "B · 【待填】",
+    "b_value": "【待填】万",
+    "rows": [
+      ["购车价格", "贵 [[price_gap_wan]] 万（发布价）", "更便宜"],
+      ["3 年 TCO（估算）", "【待填】", "【待填】"],
+      ["残值敏感度", "±5% 残值 → 【待填】", "两侧同"]
+    ],
+    "gap": "【待改写】B 3 年约省【待填】万",
+    "note": "【待填】残值是否模型估算、上市时间样本"
+  },
+  "premium": {
+    "k": "A 比 B 贵",
+    "d": "【待改写】多花的钱买到了什么（发布价差 ≈ ¥[[price_gap]]）",
+    "num": "¥[[price_gap]]",
+    "rows": [
+      {"name": "【待填】配置 / 能力", "verdict": "真价值", "tone": "true", "note": "【待改写】"},
+      {"name": "【待填】", "verdict": "价值有限", "tone": "mid", "note": "【待改写】"},
+      {"name": "【待填】", "verdict": "反向下", "tone": "flip", "note": "【待改写】"}
+    ],
+    "conclusion": "【待改写】溢价结论"
+  },
+  "scenarios": [
+    {"name": "城市通勤", "note": "【待填】", "winner": "【A/B/视需求】"},
+    {"name": "高速长途", "note": "【待填】", "winner": "【A/B】"},
+    {"name": "冬季 / 冰雪", "note": "【待填】", "winner": "【A/B】"},
+    {"name": "计划持有 5 年+", "note": "【待填】", "winner": "暂无法判断"}
+  ],
+  "winners": [
+    {"k": "产品力", "v": "【待填】", "side": "t"},
+    {"k": "价格竞争力", "v": "【待填】", "side": "t"},
+    {"k": "长期持有", "v": "【待填】", "side": "t"}
+  ],
+  "final": {
+    "v": "【待改写】看需求 · 默认推荐 【A/B】",
+    "why": "【待改写】3–5 条核心原因",
+    "alt": "【待改写】什么情况选另一辆"
+  },
+  "wait_note": "【待填】观望信号 / 限时权益时效",
+  "audience": [
+    {"who": "【待填】人群 / 场景", "pick": "【买 A/买 B】", "side": "t", "why": "【待填报据】"}
+  ],
+  "evidence": {
+    "gaps": [["【待填】证据缺口", "【待改写】影响与处理"]],
+    "badges": ["两车分别建立证据链", "残值标注模型估算"],
+    "quality": "【待填】高 / 中 / 低",
+    "caveat": "【待填】结论基于查询日信息，若关键证据变化需修正。",
+    "sources": "【待填】主要来源与查询时间。"
+  }
+}

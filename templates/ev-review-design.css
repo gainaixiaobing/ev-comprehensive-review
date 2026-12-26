@@ -304,6 +304,17 @@ table.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .legend { display: flex; gap: 4mm; font-size: 7.6pt; color: var(--text2); }
 .legend.wrap { gap: 5mm; margin-top: 1.6mm; font-size: 7.8pt; flex-wrap: wrap; }
 
+/* 对比报告用的舒展版式（同一组件类，仅提高信息密度较低页的留白利用率） */
+.price-flow.lg .pf-row { padding: 3.6mm 4mm; font-size: 9.2pt; }
+.price-flow.lg .pf-row .val { font-size: 10pt; }
+.tco-block.spread { padding: 5.5mm 5mm; }
+.tco-block.spread .tco-cols { gap: 6mm; margin: 3mm 0; }
+.tco-block.spread .kpi { padding: 5.5mm 4mm; }
+.tco-block.spread .kpi .num { font-size: 22pt; }
+.tco-block.spread .tco-total { font-size: 10pt; margin-top: 4mm; }
+.prem-row.lg { padding: 3.8mm 3.6mm; }
+.prem-row.lg .prem-note { line-height: 1.75; }
+
 /* ============================================================
    v1.1 Lifecycle Cost — 购车 + 用车 10 年生命周期（纯电/插混/增程/油混通用）
    ============================================================ */

@@ -51,10 +51,19 @@
 
 - 场景矩阵用「很适合 / 适合 / 适合但打折 / 注意 / 需自担风险」药丸标签；单车型不写「谁胜谁」。
 - 九维每维只画本车一条线；同级参照数据收拢到总览页与价格页，不单独开对比页。
-- 九维卡片密度：一页最多 4–5 个 dim 卡片；超过或遇到大段风险提示时宁拆页不压缩信息。
+- 九维卡片密度：一页最多 4–5 个 dim 卡片；遇到大段风险提示时宁拆页不压缩信息。
 - 竞品锚点：单车型以同价位 2–3 款真实竞品为参照，在 Hero 页与价格页出现。
 - 评级视觉用 9–10 同级标杆 / 7–8.9 主流优秀 / 5–6.9 及格有短板 / <5 明显缺陷的短词徽章，与分数并排。
 - 最终决策五档：推荐购买 / 有条件推荐 / 不推荐 / 建议等待 / 暂不建议；固定「因为 + 什么时候别选 + 什么时候该等 + 人群建议表」四段式。
+
+## 5b. 双车横向对比报告（compare 模式）
+
+- **生成器**：`scripts/build_compare.py`（双车 spec → 固定 9 页 HTML），复用 `build_report.py` 的 `tokenize` 占位符机制与 `pages.py` 的 P1 评价体系页 / 设计系统组件。
+- **spec**：`mode: "compare"`；模板 `references/specs/compare-template.json`（带 `_scaffold` 守卫），实例 `references/specs/tai7-vs-g7.json`（与 `references/regression-tai7-g7.json` 基线逐项对齐：价差 34,000 元、九维分数、胜者列表、场景胜者、最终结论）。
+- **占位符**：`[[a_price_wan]]`、`[[b_price_wan]]`、`[[price_gap]]`（元，千分位）、`[[price_gap_wan]]`（万元）、`[[a_product]]` / `[[b_product]]`（按九维权重从 scores 聚合的约分），由 `build_compare.py` 自动替换。
+- **9 页结构**：P1 评价体系 → P2 双车 Hero + 可比性声明 → P3 九维对比 01–04（双色对称 Score Bar + 胜者徽章）→ P4 九维对比 05–09 + 汇总 → P5 当前购买价值（A/B 价格流 + 价差横幅 + 权益口径）→ P6 长期持有 TCO（3 年基准 + 对照表）→ P7 溢价分析（真价值 / 价值有限 / 反向下）→ P8 场景适配 + 六项胜者 + 最终决策 + 观望信号 → P9 人群建议 + 证据缺口 + Data Quality Audit。
+- **流水线**：`report_pipeline.py` 读取 spec 的 `mode`，自动选择 `build_compare.py` 或 `build_report.py`；`qa_check.py` 按 spec 的 `pages_expected` 校验页数。
+- **时效提醒（不阻断）**：`report_pipeline.py` 生成前检查 `query_date` 距今是否超过 60 天、以及车型参数 `incentives[].note`（或 spec 自带 incentives）里是否含已过日期；命中则打印「时效提醒」警告，仍继续生成。
 
 ## 6. 视觉设计原则
 
@@ -73,7 +82,7 @@
    - 检索清单·实测与口碑：汽车之家口碑（评分、人数、众测电耗 / 油耗）、媒体实测（城市 / 高速 / 冬季能耗与续航、亏电油耗）、碰撞成绩（先确认测试年款与动力版本，同车名 EV 与 DM-i 成绩不得互套）、保养周期与费用、首年保险、经销商挂牌价与限时权益（记录截止日期、资格、现金 / 非现金）。
    - 图片：优先官方风格图；带第三方水印的图用 `sips` 纯裁切去水印（不做 AI 修补、不添加内容），裁切后核对宽高比与图片框匹配，避免 cover 切掉车顶 / 车轮。
 2. **生成骨架**：`python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template phev --msrp 129800`（纯电用 `--template ev`，`--image 图片路径` 可带官方图）。生成 `references/specs/<slug>.json`、`references/<slug>-lifecycle.json` 与 `references/<slug>-todo.md`；按 TODO 填写五重绑定、九维证据与价格权益。骨架带 `_scaffold` 标记，删除前流水线拒绝出正式 PDF。
-3. **一条命令出 PDF + 机械质检**：`python scripts/report_pipeline.py references/specs/<car>.json reports/<车型>购车评测报告.pdf`（macOS / Linux 兼容入口 `bash scripts/make_report.sh ...`）。自动完成 spec + 参数 → HTML（固定 9 页）→ Chrome 打印 → pymupdf 渲染 + contact sheet → `qa_check.py` 机械质检。
+3. **一条命令出 PDF + 机械质检**：`python scripts/report_pipeline.py references/specs/<car>.json reports/<车型>购车评测报告.pdf`（macOS / Linux 兼容入口 `bash scripts/make_report.sh ...`）。自动完成 spec + 参数 → HTML（固定 9 页；`mode: "compare"` 的双车 spec 自动转 `build_compare.py`）→ Chrome 打印 → pymupdf 渲染 + contact sheet → `qa_check.py` 机械质检。生成前若 `query_date` 距今超过 60 天或 `incentives` note 含已过日期，会打印时效提醒但不阻断。
 4. **看 contact sheet 一次**：`qa_check.py` 报「需要处理」的页才逐页放大；改完重新跑同一命令。需要确认改版没误改文字时用 `python scripts/text_diff.py 旧.pdf 新.pdf`。
 5. **改过生成器 / 模板 / 成本参数就跑回归**：`python scripts/regression.py`（数值断言 + PDF 质检；无浏览器用 `--skip-pdf`，CI 自动跑）。金额用 `[[landed_wan]]`、`[[net_best_wan]]` 等占位符由计算器替换，未知占位符直接报错，不要手填计算结果。
 
@@ -85,7 +94,7 @@
 
 ## 9. 回归测试用例
 
-- **对比用例**：方程豹钛7 EV 675KM 四驱闪充版 ¥23.98 万 vs 小鹏 G7 2026款 702 Max 旗舰版 ¥20.58 万（基线 `references/regression-tai7-g7.json`，2026-09-04 查询）。
+- **对比用例**：方程豹钛7 EV 675KM 四驱闪充版 ¥23.98 万 vs 小鹏 G7 2026款 702 Max 旗舰版 ¥20.58 万（基线 `references/regression-tai7-g7.json`，2026-09-04 查询；对比 spec `references/specs/tai7-vs-g7.json` 逐项对齐：价差、九维分数、胜者列表、场景胜者、最终结论，并走 PDF 回归）。
 - **插混单车 + 生命周期**：比亚迪 秦L DM-i 2026款 128KM领先型 ¥10.68 万（基线 `references/regression-qinl-dm-i.json`，2026-12-10 查询）。检查点：插混专属证据（亏电油耗实测 / 纯电占比）、落地价三档、10 年逐年表 + 三充电条件、购置税按 2026 年减半、车船税 2027 年起计入、残值模型估算。
 - **纯电单车 + 生命周期**：方程豹 钛7 EV 2026款 675KM 后驱闪充版 ¥19.98 万（基线 `references/regression-tai7-ev.json`，2026-12-10 查询）。检查点：落地价只扣现金优惠（0 息与赠送礼包单列非现金）、纯电只分两档充电条件、无「纯电占比」与「燃油费」、众测电耗非 CLTC、全年不征车船税、插混版碰撞成绩标参考数据、残值模型估算。
 - 共同检查点：P1 真正是评价体系页；P2 才进入车型；P3+ 严格 9 维；后续进入价格 → 成本 → 场景 → 决策；末尾有证据与数据质量。

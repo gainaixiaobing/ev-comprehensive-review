@@ -27,8 +27,13 @@ REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import build_compare as bc  # noqa: E402
 import build_report as br  # noqa: E402
 import render_lifecycle as rl  # noqa: E402
+
+DIM_KEYS = ("efficiency", "powertrain", "chassis", "safety", "adss", "cockpit", "design", "engineering", "reliability")
+SCENARIO_KEYS = ("city", "highway", "family", "winter_ice", "camping", "charging_weak",
+                 "adass_demand", "comfort", "driving_joy", "hold_5y_plus")
 
 
 def money(value: int | float) -> int:
@@ -77,6 +82,26 @@ def tai7_checks(spec: dict, P: dict, R: dict, baseline: dict) -> list[tuple[str,
     return checks
 
 
+def compare_checks(spec: dict, ctx: dict, baseline: dict) -> list[tuple[str, object, object]]:
+    checks = [
+        ("价差（元）", ctx["price_gap"], f"{baseline['price_gap']['raw']:,}"),
+        ("价差（万元）", ctx["price_gap_wan"], f"{baseline['price_gap']['raw'] / 10000:.1f}"),
+        ("A 产品力加权分", ctx["a_product"], str(bc._product_score(baseline["vehicles"]["A"]["scores"]))),
+        ("B 产品力加权分", ctx["b_product"], str(bc._product_score(baseline["vehicles"]["B"]["scores"]))),
+        ("最终结论", spec["final"]["v"], baseline["final_verdict"]["type"]),
+    ]
+    for side, dim_key in (("A", "a"), ("B", "b")):
+        for i, key in enumerate(DIM_KEYS):
+            checks.append((f"{side} 维度{i + 1}·{key}", spec["dimensions"][i][dim_key],
+                           baseline["vehicles"][side]["scores"][key]))
+    winner_keys = ("product", "price", "longterm", "city", "tough", "smart")
+    checks.append(("胜者列表", "|".join(w["v"] for w in spec["winners"]),
+                   "|".join(baseline["winners"][key] for key in winner_keys)))
+    checks.append(("场景胜者列表", "|".join(s["winner"] for s in spec["scenarios"]),
+                   "|".join(baseline["scenario"][key] for key in SCENARIO_KEYS)))
+    return checks
+
+
 CASES = [
     {
         "name": "秦L DM-i 2026款 128KM领先型",
@@ -89,6 +114,13 @@ CASES = [
         "spec": "references/specs/tai7-ev-675-rwd.json",
         "baseline": "references/regression-tai7-ev.json",
         "checks": tai7_checks,
+    },
+    {
+        "name": "方程豹钛7 EV vs 小鹏 G7（双车对比）",
+        "kind": "compare",
+        "spec": "references/specs/tai7-vs-g7.json",
+        "baseline": "references/regression-tai7-g7.json",
+        "checks": compare_checks,
     },
 ]
 
@@ -121,12 +153,17 @@ def main() -> None:
         spec_path = REPO / case["spec"]
         baseline = json.loads((REPO / case["baseline"]).read_text(encoding="utf-8"))
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
-        P, R, _OPT, _CON, _refs, _main, _landed, _ctx = br.prepare(spec)
-
         case_failed = 0
-        checks = case["checks"](spec, P, R, baseline)
+        if case.get("kind") == "compare":
+            ctx = bc.prepare(spec)
+            checks = case["checks"](spec, ctx, baseline)
+        else:
+            P, R, _OPT, _CON, _refs, _main, _landed, _ctx = br.prepare(spec)
+            checks = case["checks"](spec, P, R, baseline)
         for label, actual, expected in checks:
-            if isinstance(expected, float) and abs(expected) < 100:
+            if isinstance(actual, str) or isinstance(expected, str):
+                passed = str(actual) == str(expected)
+            elif isinstance(expected, float) and abs(expected) < 100:
                 passed = abs(float(actual) - expected) <= 0.0005
             else:
                 passed = money(actual) == money(expected)
