@@ -294,6 +294,15 @@ table.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 图片位 */
 .img-band { border-radius: 3mm; overflow: hidden; background: #e8ebf0; display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 8pt; }
+.img-band img { width: 100%; height: 100%; object-fit: cover; }
+.img-band.solo { height: 52mm; margin-bottom: 3mm; }
+.media-row { display: flex; gap: 3mm; height: 52mm; margin-bottom: 3mm; }
+.media-row .img-band { flex: 1.5; height: 52mm; }
+.media-side { flex: 1; background: var(--white); border: 1px solid var(--border); border-radius: 3mm; padding: 0.5mm 3.5mm; display: flex; flex-direction: column; justify-content: center; }
+.media-caption { font-size: 6.8pt; color: var(--text3); margin-top: 1mm; }
+.swatch { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: middle; }
+.legend { display: flex; gap: 4mm; font-size: 7.6pt; color: var(--text2); }
+.legend.wrap { gap: 5mm; margin-top: 1.6mm; font-size: 7.8pt; flex-wrap: wrap; }
 
 /* ============================================================
    v1.1 Lifecycle Cost — 购车 + 用车 10 年生命周期（纯电/插混/增程/油混通用）

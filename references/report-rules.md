@@ -1,6 +1,6 @@
 # PDF 报告生成与版式规则
 
-> 适用于 `scripts/build_report.py`（单车 9 页 spec 生成器）与 `scripts/report_pipeline.py` 一条命令流水线。版式骨架见 `templates/ev-layouts.html`，设计系统见 `templates/ev-review-design.css`（已含 `@page { size: A4; margin: 0; }`）。
+> 适用于 `scripts/build_report.py`（单车 9 页 spec 生成器：数据准备与占位符替换）与 `scripts/pages.py`（9 页 HTML 拼装）、`scripts/report_pipeline.py` 一条命令流水线。版式骨架见 `templates/ev-layouts.html`，设计系统见 `templates/ev-review-design.css`（已含 `@page { size: A4; margin: 0; }`）。
 
 ## 1. 最核心的产品逻辑
 
