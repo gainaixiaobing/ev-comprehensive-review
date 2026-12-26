@@ -177,11 +177,11 @@ ln -s "$(pwd)/dist/ev-comprehensive-review" ~/.agents/skills/ev-comprehensive-re
 - 触发方式：各工具均按技能 `description` 自动匹配触发；Codex 中也可输入 `/skills` 选择调用。安装后 Codex 会自动发现，如未出现请重启 Codex。
 - 其他支持 `SKILL.md` 标准的工具：把 `dist/ev-comprehensive-review/` 整个文件夹放进该工具的技能目录即可（项目级使用可放入仓库的 `.agents/skills/` 或 `.claude/skills/`）。
 
-> 说明：根目录 `SKILL.md` 为融合版（V3.5 + PDF 生成 V1.2）；技能正本已迁到 [`references/SKILL.md`](references/SKILL.md)（V3.5，随根目录 scripts/templates/references 一起打包）。`skills/` 目录不再入库。
+> 说明：技能正本为 [`references/SKILL.md`](references/SKILL.md)，根目录 [`SKILL.md`](SKILL.md) 仅保留指向正本的短说明与规则文档索引；`skills/` 目录已移出版本库，安装前用 `python scripts/package_skill.py` 打包。
 
 ### 手动按体系分析
 
-按 SKILL.md 中的流程执行：确认车型（五重绑定）→ 参数表 → 9 维评分（每维：分数+区间+置信度+最大不确定性）→ 短板/隐藏优势 → 反证 → 购车落地价与优惠叠加 → 10 年生命周期成本 → TCO → 竞品锚点 → 最终结论（五档：推荐购买/有条件推荐/不推荐/建议等待/暂不建议）。
+按 [`references/SKILL.md`](references/SKILL.md) 中的流程执行：确认车型（五重绑定）→ 参数表 → 9 维评分（每维：分数+区间+置信度+最大不确定性）→ 短板/隐藏优势 → 反证 → 购车落地价与优惠叠加 → 10 年生命周期成本 → TCO → 竞品锚点 → 最终结论（五档：推荐购买/有条件推荐/不推荐/建议等待/暂不建议）。
 
 ## 报告结构（PDF 生成规范）
 

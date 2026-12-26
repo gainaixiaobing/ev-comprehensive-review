@@ -5,7 +5,9 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 
 # 新能源与混动汽车购车研究
 
-> 轻量、证据驱动、以购买决策为导向的 Agent Skill。**V3.3：覆盖纯电 / 插混 / 增程 / 油混，新增购车 + 用车 10 年生命周期成本模型。V3.4：补齐纯电成本口径（两档充电条件、非现金权益不进落地价）。V3.5：PDF 报告改为 spec 驱动——新车型只填 `references/specs/*.json` 内容规格，`python scripts/report_pipeline.py <spec> <pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh`）一条命令出报告并自动机械质检，Windows/macOS/Linux 通用。**
+> 版本：V3.5（PDF 报告流水线 V1.3）
+>
+> 轻量、证据驱动、以购买决策为导向的 Agent Skill。覆盖纯电 / 插混 / 增程 / 油混；含购车落地价、10 年生命周期成本模型与 spec 驱动 PDF 报告生成（新车型只填 `references/specs/*.json`，`python scripts/report_pipeline.py <spec> <pdf>` 一条命令出报告并自动机械质检，Windows/macOS/Linux 通用）。
 
 ## 任务定位
 
@@ -103,7 +105,7 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 每维输出：
 
 ```
-分数/10 + 置信度（高/中/低）+ 主要依据（1-2句）
+分数/10 + 合理区间 + 置信度（高/中/低）+ 最大不确定性 + 主要依据（1-2句）
 ```
 
 规则：
@@ -112,6 +114,7 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 - 证据越不足 → 扩大不确定范围
 - **没有数据 ≠ 表现差**——明确写「证据不足」
 - 安全是底线指标，不被其他维度平均分覆盖
+- 总分不假精确：写「78–82 分（约 80）」而不是「78.9 分」；价格与保值率不得反向修改产品力评分
 
 分数语义：9-10 同级标杆 ｜ 7-8.9 主流优秀 ｜ 5-6.9 及格有短板 ｜ <5 明显缺陷
 
@@ -229,7 +232,7 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 
 最终必须分别回答：产品力胜者、性价比胜者、不同场景胜者，再给最终建议。
 
-禁止：拿明显不同级别/价格的车型直接比总分。
+禁止：拿明显不同级别/价格的车型直接比总分。完整规则（可比性声明、九维平行表、购买价值对决、对比报告结构）见 `references/evaluation-rules.md` 的「横向对比规则」。
 
 ---
 
@@ -272,8 +275,9 @@ description: Use when 用户要分析/评价/对比新能源车或混动车（�
 - 证据体系细则 → `references/evidence-rules.md`
 - 动力形式适配规则（纯电/插混/增程/油混）→ `references/powertrain-rules.md`
 - 10 年生命周期成本模型 → `references/lifecycle-cost-model.md`
+- PDF 报告生成与版式规则（P1 评价体系页、证据呈现、QA、陷阱）→ `references/report-rules.md`
 - 生命周期计算器 → `scripts/lifecycle_cost.py`（示例参数：纯电 `references/tai7-ev-675-rwd-lifecycle.json`；插混 `references/qinl-dm-i-lifecycle.json`；参照 `references/ice-suv-reference.json`、`references/ice-sedan-reference.json`）
-- **PDF 报告快速生成（V3.5）**：先跑 `python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template ev|phev --msrp <指导价>` 生成骨架（自动清空模板结论、生成 TODO、带 `_scaffold` 守卫），按 TODO 改完再运行 `python scripts/report_pipeline.py references/specs/<车>.json <输出.pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh ...`）；自动完成 HTML→PDF→渲染图→`scripts/qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）。金额用 `[[landed_wan]]`、`[[net_best_wan]]` 等占位符由计算器替换。改版后用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对；改动生成器/模板后跑 `python scripts/regression.py`（24 项金额断言 + PDF 质检）。版式与组件固化在 `scripts/build_report.py` 与 `templates/ev-review-design.css`，新车型不写排版代码；发布与安装前跑 `python scripts/package_skill.py` 生成技能包。
+- **PDF 报告快速生成**：先跑 `python scripts/new_car.py <slug> --name "品牌 车型 年款 版本" --template ev|phev --msrp <指导价>` 生成骨架（自动清空模板结论、生成 TODO、带 `_scaffold` 守卫），按 TODO 改完再运行 `python scripts/report_pipeline.py references/specs/<车>.json <输出.pdf>`（macOS/Linux 也可 `bash scripts/make_report.sh ...`）；自动完成 HTML→PDF→渲染图→`scripts/qa_check.py` 机械质检（页数/填充率/溢出/压页脚/占位符）。金额用 `[[landed_wan]]`、`[[net_best_wan]]` 等占位符由计算器替换。改版后用 `scripts/text_diff.py 旧.pdf 新.pdf` 逐页比对；改动生成器/模板后跑 `python scripts/regression.py`（关键金额断言 + PDF 质检）。版式与组件固化在 `scripts/build_report.py` 与 `templates/ev-review-design.css`，新车型不写排版代码；发布与安装前跑 `python scripts/package_skill.py` 生成技能包。
 - 回归测试基线（纯电对比）→ `references/regression-tai7-g7.json`
 - 回归测试基线（插混单车 + 生命周期）→ `references/regression-qinl-dm-i.json`
 - 回归测试基线（纯电单车 + 生命周期）→ `references/regression-tai7-ev.json`
